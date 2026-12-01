@@ -55,9 +55,25 @@ class RefundController extends Controller
             ->limit(100)
             ->get();
 
+        $payments = Payment::query()
+            ->with(['order.user', 'order.currency'])
+            ->where('status', Payment::STATUS_SUCCESSFUL)
+            ->latest()
+            ->limit(100)
+            ->get()
+            ->map(fn (Payment $payment): array => [
+                'id' => $payment->id,
+                'reference' => $payment->reference,
+                'order_reference' => $payment->order?->reference,
+                'customer' => $payment->order?->user?->name,
+                'currency' => $payment->order?->currency?->code ?? 'KES',
+                'amount' => (string) $payment->amount,
+            ]);
+
         return Inertia::render('admin/reconciliation/index', [
             'refunds' => $refunds,
             'orders' => $orders,
+            'payments' => $payments,
         ]);
     }
 
