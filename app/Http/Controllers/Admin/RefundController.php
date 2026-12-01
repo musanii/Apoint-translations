@@ -8,14 +8,13 @@ use App\\Services\\OrderFinancialSummary;
 use App\\Services\\RefundWorkflowService;
 use Illuminate\\Http\\RedirectResponse;
 use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
 use Inertia\\Inertia;
 use Inertia\\Response;
 use Illuminate\\Validation\\ValidationException;
 
 class RefundController extends Controller
 {
-    public function index(): Response
+    public function index(OrderFinancialSummary $financialSummary): Response
     {
         $refunds = Refund::query()
             ->with(['payment.order.user', 'events.user'])
@@ -48,12 +47,18 @@ class RefundController extends Controller
                 ];
             });
 
-        $orders = DB::table('orders')
-            ->join('currencies', 'orders.currency_id', '=', 'currencies.id')
-            ->select('orders.id', 'orders.reference', 'orders.total', 'currencies.code as currency')
-            ->latest('orders.created_at')
+        $orders = Order::query()
+            ->with(['user', 'currency', 'payments.refunds'])
+            ->latest()
             ->limit(100)
-            ->get();
+            ->get()
+            ->map(fn (Order $order): array => [
+                'id' => $order->id,
+                'reference' => $order->reference,
+                'customer' => $order->user?->name,
+                'currency' => $order->currency?->code ?? 'KES',
+                'summary' => $financialSummary->forOrder($order),
+            ]);
 
         $payments = Payment::query()
             ->with(['order.user', 'order.currency'])
