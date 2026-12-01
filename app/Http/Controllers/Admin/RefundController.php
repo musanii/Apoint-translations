@@ -1,16 +1,18 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Refund;
-use App\\Services\\OrderFinancialSummary;
-use App\\Services\\RefundWorkflowService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Inertia\\Inertia;
-use Inertia\\Response;
-use Illuminate\\Validation\\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\Refund;
+use App\Models\Payment;
+use App\Models\Order;
+use App\Services\OrderFinancialSummary;
+use App\Services\RefundWorkflowService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Illuminate\Validation\ValidationException;
 
 class RefundController extends Controller
 {
@@ -90,7 +92,7 @@ class RefundController extends Controller
             'reason' => ['required', 'string', 'max:2000'],
         ]);
 
-        $payment = \\App\\Models\\Payment::query()->findOrFail($data['payment_id']);
+        $payment = \App\Models\Payment::query()->findOrFail($data['payment_id']);
         $workflow->request($payment, (string) $data['amount'], $data['reason'], (int) $request->user()->id);
 
         return back()->with('success', 'Refund request recorded for review. No money has been transferred.');
@@ -111,7 +113,7 @@ class RefundController extends Controller
                 $data['provider_reference'] ?? null,
                 $data['notes'] ?? null,
             );
-        } catch (\\InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['refund' => $exception->getMessage()]);
         }
 
