@@ -120,3 +120,14 @@ test('ambiguous PayHero server failure keeps the initiation claim to prevent dup
     expect($payment->fresh()->provider_initiation_started_at)->not->toBeNull()
         ->and($payment->fresh()->provider_checkout_request_id)->toBeNull();
 });
+
+
+test('PayHero STK initiation cannot be repeated when a provider transaction reference already exists', function () {
+    $payment = pendingPayHeroStkPayment();
+    $payment->update(['provider_transaction_reference' => 'PH-ALREADY-CREATED']);
+
+    expect(fn () => app(PayHeroStkPushService::class)->initiate($payment, '254712345678'))
+        ->toThrow(InvalidArgumentException::class);
+
+    Http::assertNothingSent();
+});
