@@ -12,6 +12,38 @@ use Inertia\Response;
 
 class PaymentReconciliationController extends Controller
 {
+    public function resolve(Request $request, Payment $payment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        $payment->reconciliationEvents()->create([
+            'user_id' => $request->user()->id,
+            'event_type' => 'exception_resolution',
+            'outcome' => 'resolved',
+            'message' => trim($validated['note']),
+        ]);
+
+        return back()->with('success', 'Investigation recorded as resolved. Payment status was not changed.');
+    }
+
+    public function reopen(Request $request, Payment $payment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        $payment->reconciliationEvents()->create([
+            'user_id' => $request->user()->id,
+            'event_type' => 'exception_resolution',
+            'outcome' => 'reopened',
+            'message' => trim($validated['note']),
+        ]);
+
+        return back()->with('success', 'Investigation reopened. Payment status was not changed.');
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $filters = $request->validate([
