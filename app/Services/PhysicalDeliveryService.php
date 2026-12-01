@@ -14,9 +14,9 @@ class PhysicalDeliveryService
         private readonly OrderStatusService $statuses,
     ) {}
 
-    public function dispatch(Order $order, string $courier, string $tracking, ?string $notes, User $admin): Order
+    public function dispatch(Order $order, string $courier, string $tracking, ?string $notes): Order
     {
-        return DB::transaction(function () use ($order, $courier, $tracking, $notes, $admin): Order {
+        return DB::transaction(function () use ($order, $courier, $tracking, $notes): Order {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($locked->delivery_method !== 'physical' || $locked->status !== Order::STATUS_IN_PROGRESS || $locked->delivery_status !== 'pending') {
@@ -37,9 +37,9 @@ class PhysicalDeliveryService
         });
     }
 
-    public function markDelivered(Order $order, ?string $notes, User $admin): Order
+    public function markDelivered(Order $order, ?string $notes): Order
     {
-        return DB::transaction(function () use ($order, $notes, $admin): Order {
+        return DB::transaction(function () use ($order, $notes): Order {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($locked->delivery_method !== 'physical' || $locked->status !== Order::STATUS_IN_PROGRESS || $locked->delivery_status !== 'dispatched') {
