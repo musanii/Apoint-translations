@@ -44,7 +44,7 @@ type Pagination<T> = {
 type Props = {
     refunds: Pagination<RefundRow>;
     payments: PaymentOption[];
-    orders: { id: number; reference: string; total: string; currency: string }[];
+    orders: { id: number; reference: string; customer: string | null; currency: string; summary: { order_total: string; gross_payments: string; completed_refunds: string; net_received: string; balance_due: string; overpayment: string; reserved_refunds: string; refundable_balance: string; successful_payment_count: number; possible_duplicate_payment: boolean } }[];
 };
 
 type SharedProps = Record<string, unknown> & {
@@ -52,7 +52,7 @@ type SharedProps = Record<string, unknown> & {
     flash?: { success?: string };
 };
 
-export default function ReconciliationIndex({ refunds, payments }: Props) {
+export default function ReconciliationIndex({ refunds, payments, orders }: Props) {
     const [paymentId, setPaymentId] = useState(payments[0]?.id.toString() ?? '');
     const [amount, setAmount] = useState('');
     const [reason, setReason] = useState('');
@@ -100,6 +100,17 @@ export default function ReconciliationIndex({ refunds, payments }: Props) {
 
                     {flash?.success && <p role="status" className="mt-5 rounded-xl border border-[#9B6877]/25 bg-white px-4 py-3 text-sm">{flash.success}</p>}
                     {Object.entries(errors ?? {}).map(([key, value]) => <p key={key} role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{value}</p>)}
+
+                    <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-white p-5">
+                        <h2 className="font-serif text-2xl">Order balances & exceptions</h2>
+                        <p className="mt-1 text-sm text-[#705B60]">Successful receipts less verified refunds determine the net received amount. Pending refunds reserve funds but do not count as paid out.</p>
+                        <div className="mt-4 overflow-x-auto">
+                            <table className="w-full min-w-[760px] text-left text-sm">
+                                <thead className="bg-[#FAF6F0] text-xs uppercase tracking-wide text-[#806D70]"><tr><th className="px-3 py-3">Order / customer</th><th className="px-3 py-3">Order total</th><th className="px-3 py-3">Net received</th><th className="px-3 py-3">Balance due</th><th className="px-3 py-3">Overpayment</th><th className="px-3 py-3">Review flags</th></tr></thead>
+                                <tbody className="divide-y divide-[#3A091A]/10">{orders.map(order => <tr key={order.id}><td className="px-3 py-3"><strong>{order.reference}</strong><span className="block text-xs text-[#705B60]">{order.customer}</span></td><td className="px-3 py-3">{order.currency} {order.summary.order_total}</td><td className="px-3 py-3">{order.currency} {order.summary.net_received}</td><td className="px-3 py-3">{order.currency} {order.summary.balance_due}</td><td className="px-3 py-3">{order.currency} {order.summary.overpayment}</td><td className="px-3 py-3 text-xs">{order.summary.possible_duplicate_payment ? <span className="block font-semibold text-amber-800">Multiple successful payments — review</span> : null}{Number(order.summary.overpayment) > 0 ? <span className="block font-semibold text-amber-800">Overpayment</span> : null}{Number(order.summary.balance_due) > 0 ? <span className="block text-[#705B60]">Outstanding</span> : null}{!order.summary.possible_duplicate_payment && Number(order.summary.overpayment) === 0 && Number(order.summary.balance_due) === 0 ? 'Balanced' : null}</td></tr>)}</tbody>
+                            </table>
+                        </div>
+                    </section>
 
                     <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-white p-5">
                         <h2 className="font-serif text-2xl">Record a refund request</h2>
