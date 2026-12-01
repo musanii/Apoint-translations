@@ -56,7 +56,7 @@ export default function PaymentReconciliation({ payments, stats, filters }: Prop
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [provider, setProvider] = useState(filters.provider);
-    const [attention, setAttention] = useState(filters.attention);
+    const [attention, setAttention] = useState(filters.attention);\n    const [investigationNotes, setInvestigationNotes] = useState<Record<number, string>>({});
 
     function apply(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -170,6 +170,17 @@ export default function PaymentReconciliation({ payments, stats, filters }: Prop
                                                     <p className="mt-2 text-xs text-[#806D70]">Checks: {payment.reconciliation_attempts}</p>
                                                     <p className="mt-1 text-xs text-[#806D70]">Last: {date(payment.last_reconciled_at)}</p>
                                                     <p className="mt-1 text-xs text-[#806D70]">Next: {date(payment.next_reconciliation_at)}</p>
+                                                    {(() => {
+                                                        const latestResolution = payment.events.find(event => event.event_type === 'exception_resolution');
+                                                        const isResolved = latestResolution?.outcome === 'resolved';
+                                                        return (
+                                                            <div className="mt-3 max-w-64 space-y-2">
+                                                                {latestResolution && <p className={`text-xs font-semibold ${isResolved ? 'text-emerald-800' : 'text-amber-800'}`}>Investigation {isResolved ? 'resolved' : 'reopened'}</p>}
+                                                                <textarea value={investigationNotes[payment.id] ?? ''} onChange={event => setInvestigationNotes(current => ({ ...current, [payment.id]: event.target.value }))} rows={2} placeholder="Investigation notes (at least 10 characters)" className="w-full rounded-lg border border-[#3A091A]/15 p-2 text-xs" />
+                                                                <button type="button" disabled={(investigationNotes[payment.id] ?? '').trim().length < 10} onClick={() => router.post(`/admin/payments/${payment.id}/reconciliation/${isResolved ? 'reopen' : 'resolve'}`, { note: investigationNotes[payment.id] }, { preserveScroll: true, onSuccess: () => setInvestigationNotes(current => ({ ...current, [payment.id]: '' })) })} className="rounded-full border border-[#3A091A]/20 px-3 py-1.5 text-xs font-semibold disabled:opacity-40">{isResolved ? 'Reopen investigation' : 'Record resolution'}</button>
+                                                            </div>
+                                                        );
+                                                    })()}
                                                     {payment.events.length > 0 && <details className="mt-3 max-w-64 text-xs"><summary className="cursor-pointer font-semibold text-[#705B60]">Recent audit events ({payment.events.length})</summary><ul className="mt-2 space-y-2 border-l border-[#D4AF37] pl-3">{payment.events.map((event, index) => <li key={index}><p className="font-semibold capitalize">{event.event_type.replaceAll('_', ' ')} · {event.outcome}</p><p className="mt-0.5 text-[#806D70]">{event.message}</p><p className="mt-0.5 text-[#806D70]">{date(event.created_at)}{event.attempt_number ? ` · Attempt ${event.attempt_number}` : ''}</p></li>)}</ul></details>}
                                                 </td>
                                             </tr>
