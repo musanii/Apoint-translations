@@ -93,7 +93,7 @@ class OrderStatusService
             $this->notifyCustomer(
                 $order,
                 'Your order is complete',
-                'Order '.$order->reference.' has been completed. Please contact Apoint to arrange collection or delivery.',
+                'Order '.$order->reference.' has been completed. You can review the latest delivery details from your account.',
                 'order',
                 true,
             );
