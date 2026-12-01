@@ -44,6 +44,9 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/quote-requests', [AdminQuoteRequestController::class, 'index'])->name('quote-requests.index');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/reconciliation', [RefundController::class, 'index'])->name('reconciliation.index');
+    Route::post('/refunds', [RefundController::class, 'request'])->name('refunds.request');
+    Route::post('/refunds/{refund}/{action}', [RefundController::class, 'transition'])->whereIn('action', ['approve', 'process', 'complete', 'fail'])->name('refunds.transition');
     Route::post('/orders/{order}/start-processing', [AdminOrderController::class, 'startProcessing'])->name('orders.start-processing');
     Route::post('/orders/{order}/complete', [AdminOrderController::class, 'complete'])->name('orders.complete');
     Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
