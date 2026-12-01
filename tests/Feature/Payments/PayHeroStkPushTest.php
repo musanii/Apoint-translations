@@ -96,3 +96,27 @@ test('PayHero STK client rejection releases the initiation claim', function () {
 
     expect($payment->fresh()->provider_initiation_started_at)->toBeNull();
 });
+
+
+test('ambiguous PayHero server failure keeps the initiation claim to prevent duplicate prompts', function () {
+    config([
+        'services.payhero.base_url' => 'https://backend.payhero.co.ke',
+        'services.payhero.username' => 'test-user',
+        'services.payhero.password' => 'test-password',
+        'services.payhero.callback_url' => 'https://example.test/payhero/callback',
+    ]);
+
+    Http::fake([
+        'backend.payhero.co.ke/api/v2/payments' => Http::response([
+            'error' => 'Temporary provider failure',
+        ], 500),
+    ]);
+
+    $payment = pendingPayHeroStkPayment();
+
+    expect(fn () => app(PayHeroStkPushService::class)->initiate($payment, '254712345678'))
+        ->toThrow(\Illuminate\Http\Client\RequestException::class);
+
+    expect($payment->fresh()->provider_initiation_started_at)->not->toBeNull()
+        ->and($payment->fresh()->provider_checkout_request_id)->toBeNull();
+});
