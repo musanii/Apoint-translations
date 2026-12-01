@@ -2,6 +2,7 @@
 
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Http;
 
 function payHeroPendingPayment(): Payment
 {
@@ -34,8 +35,22 @@ function payHeroCallback(Payment $payment, int $resultCode, string $status, arra
     ];
 }
 
-test('successful PayHero callback marks the payment and order paid', function () {
+function fakePayHeroStatus(Payment $payment, string $status, string $receipt): void
+{
+    Http::fake([
+        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
+            'success' => true,
+            'status' => $status,
+            'reference' => $payment->provider_transaction_reference,
+            'CheckoutRequestID' => $payment->provider_checkout_request_id,
+            'provider_reference' => $receipt,
+        ], 200),
+    ]);
+}
+
+test('successful PayHero callback verifies provider status before marking order paid', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'SUCCESS', 'QWE123456');
 
     $this->postJson(route('payhero.callback'), payHeroCallback(
         $payment,
@@ -51,10 +66,14 @@ test('successful PayHero callback marks the payment and order paid', function ()
         ->and($payment->provider_reference)->toBe('QWE123456')
         ->and($order->payment_status)->toBe(Order::PAYMENT_STATUS_PAID)
         ->and($order->status)->toBe(Order::STATUS_CONFIRMED);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/api/v2/transaction-status')
+        && $request['reference'] === $payment->provider_transaction_reference);
 });
 
-test('repeated successful PayHero callbacks do not duplicate payment records', function () {
+test('repeated successful callbacks are idempotent and do not duplicate payments', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'SUCCESS', 'QWE654321');
     $payload = payHeroCallback($payment, 0, 'Success', [
         'MpesaReceiptNumber' => 'QWE654321',
     ]);
@@ -66,8 +85,9 @@ test('repeated successful PayHero callbacks do not duplicate payment records', f
         ->and($payment->fresh()->provider_reference)->toBe('QWE654321');
 });
 
-test('failed PayHero callback never marks an order as paid', function () {
+test('failed callback is verified with PayHero before marking payment failed', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'FAILED', '');
 
     $this->postJson(route('payhero.callback'), payHeroCallback(
         $payment,
@@ -79,4 +99,66 @@ test('failed PayHero callback never marks an order as paid', function () {
     expect($payment->fresh()->status)->toBe(Payment::STATUS_FAILED)
         ->and($payment->order->fresh()->payment_status)->toBe(Order::PAYMENT_STATUS_FAILED)
         ->and($payment->order->fresh()->status)->toBe(Order::STATUS_PENDING_PAYMENT);
+});
+
+test('callback cannot mark an order paid when PayHero reports a queued transaction', function () {
+    $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'QUEUED', '');
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        0,
+        'Success',
+        ['MpesaReceiptNumber' => 'QWE999999'],
+    ))->assertStatus(500);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING)
+        ->and($payment->order->fresh()->payment_status)->not->toBe(Order::PAYMENT_STATUS_PAID);
+});
+
+test('callback cannot mark an order paid when verified receipt differs', function () {
+    $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'SUCCESS', 'DIFFERENT-RECEIPT');
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        0,
+        'Success',
+        ['MpesaReceiptNumber' => 'QWE123456'],
+    ))->assertStatus(500);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING)
+        ->and($payment->order->fresh()->payment_status)->not->toBe(Order::PAYMENT_STATUS_PAID);
+});
+
+test('callback rejects external reference and amount mismatches', function () {
+    $payment = payHeroPendingPayment();
+
+    $this->postJson(route('payhero.callback'), [
+        'status' => true,
+        'response' => array_merge(payHeroCallback($payment, 0, 'Success', [
+            'MpesaReceiptNumber' => 'QWE123456',
+        ])['response'], ['ExternalReference' => 'WRONG-REFERENCE']),
+    ])->assertStatus(500);
+
+    $payload = payHeroCallback($payment, 0, 'Success', [
+        'MpesaReceiptNumber' => 'QWE123456',
+        'Amount' => (float) $payment->amount + 1,
+    ]);
+
+    $this->postJson(route('payhero.callback'), $payload)->assertStatus(500);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
+});
+
+test('unknown checkout request IDs are acknowledged without changing any payment', function () {
+    $payment = payHeroPendingPayment();
+    $payload = payHeroCallback($payment, 0, 'Success', ['MpesaReceiptNumber' => 'QWE123456']);
+    $payload['response']['CheckoutRequestID'] = 'UNKNOWN-CHECKOUT';
+
+    $this->postJson(route('payhero.callback'), $payload)
+        ->assertOk()
+        ->assertJson(['status' => true]);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
 });
