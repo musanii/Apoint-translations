@@ -51,7 +51,7 @@ class OrderFinancialSummary
             foreach ($payment->refunds as $refund) {
                 if ($refund->status === Refund::STATUS_SUCCESSFUL) {
                     $paymentRefunded += $this->toMinorUnits((string) $refund->amount);
-                } elseif (in_array($refund->status, [Refund::STATUS_PENDING, Refund::STATUS_PROCESSING], true)) {
+                } elseif (in_array($refund->status, [Refund::STATUS_PENDING, Refund::STATUS_APPROVED, Refund::STATUS_PROCESSING], true)) {
                     $paymentReserved += $this->toMinorUnits((string) $refund->amount);
                 }
             }
