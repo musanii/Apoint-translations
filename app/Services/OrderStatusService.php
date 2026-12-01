@@ -75,6 +75,12 @@ class OrderStatusService
                 );
             }
 
+            if ($order->delivery_method === 'physical' && $order->delivery_status !== 'delivered') {
+                throw new InvalidArgumentException(
+                    'Physical orders must be marked delivered before they can be completed.'
+                );
+            }
+
             if ($order->delivery_method === 'digital' && ! $order->deliveryDocuments()->exists()) {
                 throw new InvalidArgumentException(
                     'Digital orders must have final documents uploaded before they can be completed.'
