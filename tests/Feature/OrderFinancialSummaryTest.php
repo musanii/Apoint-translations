@@ -1,10 +1,10 @@
 <?php
 
-use App\\Models\\Order;
-use App\\Models\\Payment;
-use App\\Models\\Refund;
-use App\\Services\\OrderFinancialSummary;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Refund;
+use App\Services\OrderFinancialSummary;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
