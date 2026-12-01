@@ -13,6 +13,7 @@ type OrderRow = {
     payment_status: string;
     total: string;
     currency: string;
+    delivery_method: string;
     created_at: string | null;
 };
 
@@ -211,7 +212,15 @@ export default function AdminOrdersIndex({ orders, filters }: Props) {
                                                                 Start work
                                                             </button>
                                                         )}
-                                                        {order.status === 'in_progress' && (
+                                                        {order.status === 'in_progress' && order.delivery_method === 'digital' && (
+                                                            <form onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; router.post(`/admin/orders/${order.id}/delivery-documents`, new FormData(form), { forceFormData: true, preserveScroll: true, onSuccess: () => form.reset() }); }} className="mt-2 w-full space-y-2">
+                                                                <label className="block text-xs font-semibold">Upload final documents
+                                                                    <input name="documents[]" type="file" multiple required accept=".pdf,.docx,.jpg,.jpeg,.png,.xlsx,.csv,.pptx,.zip" className="mt-1 block w-full text-xs" />
+                                                                </label>
+                                                                <button type="submit" className="rounded-full bg-[#3A091A] px-3 py-1.5 text-xs font-semibold text-white">Deliver documents & complete</button>
+                                                            </form>
+                                                        )}
+                                                        {order.status === 'in_progress' && order.delivery_method !== 'digital' && (
                                                             <button
                                                                 onClick={() =>
                                                                     transition(
