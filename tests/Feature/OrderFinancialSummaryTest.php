@@ -76,3 +76,42 @@ it('reports an outstanding balance and flags multiple successful payments for re
         ->and($summary['successful_payment_count'])->toBe(2)
         ->and($summary['possible_duplicate_payment'])->toBeTrue();
 });
+
+
+it('records a refund through approval and verified completion without changing the original payment', function () {
+    $order = Order::factory()->create(['total' => '5000.00']);
+    $payment = Payment::factory()->create([
+        'order_id' => $order->id,
+        'amount' => '6000.00',
+        'status' => Payment::STATUS_SUCCESSFUL,
+    ]);
+
+    $workflow = app(\\App\\Services\\RefundWorkflowService::class);
+    $refund = $workflow->request($payment, '750.00', 'Customer overpayment', 1);
+    expect($refund->status)->toBe(Refund::STATUS_PENDING);
+
+    $refund = $workflow->transition($refund, 'approve', 1);
+    expect($refund->status)->toBe(Refund::STATUS_APPROVED);
+
+    $refund = $workflow->transition($refund, 'process', 1);
+    expect($refund->status)->toBe(Refund::STATUS_PROCESSING);
+
+    $refund = $workflow->transition($refund, 'complete', 1, 'MPESA-REF-123', 'Verified against provider confirmation');
+    expect($refund->status)->toBe(Refund::STATUS_SUCCESSFUL)
+        ->and($refund->provider_reference)->toBe('MPESA-REF-123')
+        ->and($payment->fresh()->status)->toBe(Payment::STATUS_SUCCESSFUL)
+        ->and($refund->events()->count())->toBe(4);
+});
+
+it('prevents a refund from exceeding the successful payment refundable balance', function () {
+    $order = Order::factory()->create(['total' => '5000.00']);
+    $payment = Payment::factory()->create([
+        'order_id' => $order->id,
+        'amount' => '1000.00',
+        'status' => Payment::STATUS_SUCCESSFUL,
+    ]);
+
+    expect(fn () => app(\\App\\Services\\RefundWorkflowService::class)
+        ->request($payment, '1000.01', 'Excess refund', 1))
+        ->toThrow(\\Illuminate\\Validation\\ValidationException::class);
+});
