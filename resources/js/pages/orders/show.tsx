@@ -9,6 +9,7 @@ type Order = {
     currency: { code: string; symbol: string }; service: string;
     quote_reference: string;
     latest_payment: { status: string; provider_checkout_request_id: string | null; failure_reason: string | null } | null;
+    delivery_documents: { id: number; original_name: string; mime_type: string; size: number; created_at: string | null }[];
 };
 
 export default function ShowOrder({ order, canPayOnline }: { order: Order; canPayOnline: boolean }) {
@@ -47,6 +48,11 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
                             <div className="flex justify-between py-4"><strong>Total due</strong><strong className="font-serif text-xl">{money(order.total)}</strong></div>
                         </div>
                     </section>
+                    {order.delivery_documents.length > 0 && <section className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#FAF6F0] p-5">
+                        <h2 className="font-serif text-xl font-semibold">Your delivered documents</h2>
+                        <p className="mt-1 text-sm text-[#705B60]">Your completed files are stored privately and only available to your account.</p>
+                        <ul className="mt-4 divide-y divide-[#3A091A]/10">{order.delivery_documents.map(document => <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><span className="font-medium">{document.original_name}</span><span className="flex gap-3"><a className="font-semibold text-[#705B60] underline" href={`/orders/${order.id}/documents/${document.id}/preview`} target="_blank" rel="noreferrer">Preview</a><a className="font-semibold text-[#3A091A] underline" href={`/orders/${order.id}/documents/${document.id}/download`}>Download</a></span></li>)}</ul>
+                    </section>}
                     {order.payment_status === 'paid' ? <div className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#E7F1E8] p-5 text-sm font-semibold text-[#386547]">Payment received. Your order is now confirmed.</div> : order.latest_payment?.status === 'pending' && order.latest_payment.provider_checkout_request_id ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5"><div className="flex items-center gap-2 font-semibold"><Clock3 size={17}/> M-Pesa prompt sent</div><p className="mt-2 text-sm leading-6 text-[#705B60]">Check your phone and approve the pending M-Pesa prompt. Refresh this page after completing payment.</p></div> : canPayOnline ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5">
                         <div className="flex items-center gap-2 font-semibold"><ReceiptText size={17}/> Pay securely with M-Pesa</div>
                         <p className="mt-2 text-sm leading-6 text-[#705B60]">Enter the Safaricom number that should receive the STK Push. Confirm the amount on your phone before entering your M-Pesa PIN.</p>
