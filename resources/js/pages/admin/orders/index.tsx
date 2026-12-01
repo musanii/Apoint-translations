@@ -14,6 +14,9 @@ type OrderRow = {
     total: string;
     currency: string;
     delivery_method: string;
+    delivery_status: string;
+    courier_name: string | null;
+    tracking_number: string | null;
     created_at: string | null;
 };
 
@@ -220,7 +223,24 @@ export default function AdminOrdersIndex({ orders, filters }: Props) {
                                                                 <button type="submit" className="rounded-full bg-[#3A091A] px-3 py-1.5 text-xs font-semibold text-white">Deliver documents & complete</button>
                                                             </form>
                                                         )}
-                                                        {order.status === 'in_progress' && order.delivery_method !== 'digital' && (
+                                                        {order.status === 'in_progress' && order.delivery_method === 'physical' && order.delivery_status === 'pending' && (
+                                                            <form onSubmit={(event) => { event.preventDefault(); router.post(`/admin/orders/${order.id}/dispatch`, new FormData(event.currentTarget), { forceFormData: true, preserveScroll: true }); }} className="mt-2 w-full space-y-2">
+                                                                <input name="courier_name" required maxLength={120} placeholder="Courier / delivery provider" className="w-full rounded-lg border border-[#3A091A]/15 px-3 py-2 text-xs" />
+                                                                <input name="tracking_number" required maxLength={120} placeholder="Tracking reference" className="w-full rounded-lg border border-[#3A091A]/15 px-3 py-2 text-xs" />
+                                                                <textarea name="delivery_notes" placeholder="Delivery notes (optional)" className="w-full rounded-lg border border-[#3A091A]/15 px-3 py-2 text-xs" rows={2} />
+                                                                <button type="submit" className="rounded-full bg-[#3A091A] px-3 py-1.5 text-xs font-semibold text-white">Record dispatch</button>
+                                                            </form>
+                                                        )}
+                                                        {order.status === 'in_progress' && order.delivery_method === 'physical' && order.delivery_status === 'dispatched' && (
+                                                            <div className="mt-2 space-y-2">
+                                                                <p className="text-xs text-[#705B60]">{order.courier_name} · {order.tracking_number}</p>
+                                                                <form onSubmit={(event) => { event.preventDefault(); router.post(`/admin/orders/${order.id}/mark-delivered`, new FormData(event.currentTarget), { forceFormData: true, preserveScroll: true }); }}>
+                                                                    <textarea name="delivery_notes" placeholder="Delivery confirmation notes (optional)" className="w-full rounded-lg border border-[#3A091A]/15 px-3 py-2 text-xs" rows={2} />
+                                                                    <button type="submit" className="rounded-full bg-[#3A091A] px-3 py-1.5 text-xs font-semibold text-white">Mark delivered & complete</button>
+                                                                </form>
+                                                            </div>
+                                                        )}
+                                                        {order.status === 'in_progress' && order.delivery_method !== 'digital' && order.delivery_method !== 'physical' && (
                                                             <button
                                                                 onClick={() =>
                                                                     transition(
