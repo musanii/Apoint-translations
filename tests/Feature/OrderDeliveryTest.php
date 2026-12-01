@@ -49,7 +49,7 @@ it('uploads final documents, completes a digital order and notifies the customer
         ->and($order->user->notifications()->count())->toBe(1);
 
     Mail::assertSent(ApointNotificationMail::class, fn (ApointNotificationMail $mail): bool => (
-        $mail->title === 'Your documents are ready'
+        $mail->title === 'Your order is complete'
         && $mail->actionUrl === route('orders.show', $order)
     ));
 });
@@ -88,6 +88,49 @@ it('does not allow a digital order to be completed without final documents', fun
         'status' => Order::STATUS_IN_PROGRESS,
         'payment_status' => Order::PAYMENT_STATUS_PAID,
         'delivery_method' => 'digital',
+    ]);
+
+    expect(fn () => app(\App\Services\OrderStatusService::class)->complete($order))
+        ->toThrow(\InvalidArgumentException::class);
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_IN_PROGRESS);
+});
+
+
+it('tracks physical dispatch and completes an order only after delivery', function (): void {
+    $admin = makeDeliveryAdmin();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_IN_PROGRESS,
+        'payment_status' => Order::PAYMENT_STATUS_PAID,
+        'delivery_method' => 'physical',
+        'delivery_status' => 'pending',
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.orders.dispatch', $order), [
+        'courier_name' => 'Courier Ltd',
+        'tracking_number' => 'TRACK-12345',
+        'delivery_notes' => 'Handle with care.',
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect($order->fresh()->delivery_status)->toBe('dispatched')
+        ->and($order->fresh()->tracking_number)->toBe('TRACK-12345')
+        ->and($order->fresh()->status)->toBe(Order::STATUS_IN_PROGRESS);
+
+    $this->actingAs($admin)->post(route('admin.orders.mark-delivered', $order), [
+        'delivery_notes' => 'Received by customer.',
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect($order->fresh()->delivery_status)->toBe('delivered')
+        ->and($order->fresh()->status)->toBe(Order::STATUS_COMPLETED)
+        ->and($order->fresh()->delivered_at)->not->toBeNull();
+});
+
+it('does not allow physical orders to complete before delivery', function (): void {
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_IN_PROGRESS,
+        'payment_status' => Order::PAYMENT_STATUS_PAID,
+        'delivery_method' => 'physical',
+        'delivery_status' => 'pending',
     ]);
 
     expect(fn () => app(\App\Services\OrderStatusService::class)->complete($order))
