@@ -29,9 +29,8 @@ class OrderFinancialSummary
      */
     public function forOrder(Order $order): array
     {
-        $payments = $order->payments()
-            ->with('refunds')
-            ->get();
+        $order->loadMissing('payments.refunds');
+        $payments = $order->payments;
 
         $successfulPayments = $payments
             ->where('status', Payment::STATUS_SUCCESSFUL);
