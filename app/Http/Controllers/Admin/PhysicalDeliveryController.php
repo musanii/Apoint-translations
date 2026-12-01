@@ -23,7 +23,6 @@ class PhysicalDeliveryController extends Controller
             $data['courier_name'],
             $data['tracking_number'],
             $data['delivery_notes'] ?? null,
-            $request->user(),
         );
 
         return back()->with('success', 'Physical order dispatched. The customer has been notified.');
@@ -35,7 +34,7 @@ class PhysicalDeliveryController extends Controller
             'delivery_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $delivery->markDelivered($order, $data['delivery_notes'] ?? null, $request->user());
+        $delivery->markDelivered($order, $data['delivery_notes'] ?? null);
 
         return back()->with('success', 'Delivery recorded and order completed.');
     }
