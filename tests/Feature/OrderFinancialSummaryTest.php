@@ -86,7 +86,7 @@ it('records a refund through approval and verified completion without changing t
         'status' => Payment::STATUS_SUCCESSFUL,
     ]);
 
-    $workflow = app(\\App\\Services\\RefundWorkflowService::class);
+    $workflow = app(\App\Services\RefundWorkflowService::class);
     $refund = $workflow->request($payment, '750.00', 'Customer overpayment', 1);
     expect($refund->status)->toBe(Refund::STATUS_PENDING);
 
@@ -111,7 +111,7 @@ it('prevents a refund from exceeding the successful payment refundable balance',
         'status' => Payment::STATUS_SUCCESSFUL,
     ]);
 
-    expect(fn () => app(\\App\\Services\\RefundWorkflowService::class)
+    expect(fn () => app(\App\Services\RefundWorkflowService::class)
         ->request($payment, '1000.01', 'Excess refund', 1))
-        ->toThrow(\\Illuminate\\Validation\\ValidationException::class);
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
 });
