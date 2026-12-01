@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Payment;
+use App\Services\RefundWorkflowService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,6 +25,7 @@ class OrderController extends Controller
         ]);
 
         $latestPayment = $order->payments->first();
+        $successfulPayments = $order->payments()->where('status', Payment::STATUS_SUCCESSFUL)->get(['id', 'reference', 'amount']);
         $payHeroConfigured = filled(config('services.payhero.username'))
             && filled(config('services.payhero.password'))
             && filled(config('services.payhero.callback_url'))
@@ -54,6 +59,7 @@ class OrderController extends Controller
                 ] : null,
             ],
             'canPayOnline' => $canPayOnline,
+            'successfulPayments' => $successfulPayments,
         ]);
     }
 }
