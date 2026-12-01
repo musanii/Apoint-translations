@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/quotes/{quote}/reject', [CustomerQuoteController::class, 'reject'])->name('quotes.reject');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
+    Route::post('/orders/{order}/refund-requests', [OrderController::class, 'requestRefund'])->name('orders.refund-requests.store');
     Route::post('/quote-requests', [QuoteRequestController::class, 'store'])->name('quote-requests.store');
     Route::get('/quote-requests/{quoteRequest}', [QuoteRequestController::class, 'show'])->name('quote-requests.show');
     Route::post('/quote-requests/{quoteRequest}/documents', [QuoteRequestDocumentController::class, 'store'])->name('quote-requests.documents.store');
