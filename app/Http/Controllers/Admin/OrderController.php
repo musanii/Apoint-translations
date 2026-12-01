@@ -42,6 +42,7 @@ class OrderController extends Controller
                 'orders.status',
                 'orders.payment_status',
                 'orders.total',
+                'orders.delivery_method',
                 'currencies.code as currency',
                 'orders.created_at',
             ])
@@ -69,6 +70,7 @@ class OrderController extends Controller
                     'status' => (string) $order->status,
                     'payment_status' => (string) $order->payment_status,
                     'total' => (string) $order->total,
+                    'delivery_method' => (string) $order->delivery_method,
                     'currency' => (string) $order->currency,
                     'created_at' => is_string($order->created_at)
                         ? Carbon::parse($order->created_at)->toIso8601String()
