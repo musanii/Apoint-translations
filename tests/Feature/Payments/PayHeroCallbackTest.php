@@ -205,3 +205,50 @@ test('a failed callback is rejected if PayHero reports success', function () {
     expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING)
         ->and($payment->order->fresh()->payment_status)->not->toBe(Order::PAYMENT_STATUS_FAILED);
 });
+
+
+test('status lookup accepts the documented empty checkout ID while matching the provider reference', function () {
+    $payment = payHeroPendingPayment();
+
+    Http::fake([
+        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
+            'success' => true,
+            'status' => 'SUCCESS',
+            'reference' => $payment->provider_transaction_reference,
+            'CheckoutRequestID' => '',
+            'provider_reference' => 'EMPTYID123',
+        ], 200),
+    ]);
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        0,
+        'Success',
+        ['MpesaReceiptNumber' => 'EMPTYID123'],
+    ))->assertOk();
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_SUCCESSFUL);
+});
+
+test('status lookup rejects a different non-empty checkout ID', function () {
+    $payment = payHeroPendingPayment();
+
+    Http::fake([
+        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
+            'success' => true,
+            'status' => 'SUCCESS',
+            'reference' => $payment->provider_transaction_reference,
+            'CheckoutRequestID' => 'ANOTHER-CHECKOUT',
+            'provider_reference' => 'RECEIPT123',
+        ], 200),
+    ]);
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        0,
+        'Success',
+        ['MpesaReceiptNumber' => 'RECEIPT123'],
+    ))->assertStatus(500);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
+});
