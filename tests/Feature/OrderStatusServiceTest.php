@@ -121,3 +121,23 @@ it('does not confirm an unpaid order', function () {
     expect($order->fresh()->status)
         ->toBe(Order::STATUS_PENDING_PAYMENT);
 });
+
+
+it('does not start processing or complete an order unless payment is confirmed', function () {
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_CONFIRMED,
+        'payment_status' => Order::PAYMENT_STATUS_UNPAID,
+        'delivery_method' => 'physical',
+        'delivery_status' => 'delivered',
+    ]);
+
+    expect(fn () => app(OrderStatusService::class)->startProcessing($order))
+        ->toThrow(InvalidArgumentException::class);
+
+    $order->update(['status' => Order::STATUS_IN_PROGRESS]);
+
+    expect(fn () => app(OrderStatusService::class)->complete($order))
+        ->toThrow(InvalidArgumentException::class);
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_IN_PROGRESS);
+});
