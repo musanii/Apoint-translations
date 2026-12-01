@@ -56,7 +56,8 @@ export default function PaymentReconciliation({ payments, stats, filters }: Prop
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [provider, setProvider] = useState(filters.provider);
-    const [attention, setAttention] = useState(filters.attention);\n    const [investigationNotes, setInvestigationNotes] = useState<Record<number, string>>({});
+    const [attention, setAttention] = useState(filters.attention);
+    const [investigationNotes, setInvestigationNotes] = useState<Record<number, string>>({});
 
     function apply(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
