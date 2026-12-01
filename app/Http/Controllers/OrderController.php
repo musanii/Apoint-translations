@@ -62,4 +62,20 @@ class OrderController extends Controller
             'successfulPayments' => $successfulPayments,
         ]);
     }
+
+    public function requestRefund(Request $request, Order $order, RefundWorkflowService $workflow): RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+
+        $data = $request->validate([
+            'payment_id' => ['required', 'integer'],
+            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $payment = $order->payments()->whereKey($data['payment_id'])->firstOrFail();
+        $workflow->request($payment, (string) $data['amount'], $data['reason'], (int) $request->user()->id);
+
+        return back()->with('success', 'Your refund request has been submitted for review. No money has been transferred.');
+    }
 }
