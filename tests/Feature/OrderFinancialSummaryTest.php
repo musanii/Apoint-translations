@@ -87,16 +87,16 @@ it('records a refund through approval and verified completion without changing t
     ]);
 
     $workflow = app(\App\Services\RefundWorkflowService::class);
-    $refund = $workflow->request($payment, '750.00', 'Customer overpayment', 1);
+    $refund = $workflow->request($payment, '750.00', 'Customer overpayment', $order->user_id);
     expect($refund->status)->toBe(Refund::STATUS_PENDING);
 
-    $refund = $workflow->transition($refund, 'approve', 1);
+    $refund = $workflow->transition($refund, 'approve', $order->user_id);
     expect($refund->status)->toBe(Refund::STATUS_APPROVED);
 
-    $refund = $workflow->transition($refund, 'process', 1);
+    $refund = $workflow->transition($refund, 'process', $order->user_id);
     expect($refund->status)->toBe(Refund::STATUS_PROCESSING);
 
-    $refund = $workflow->transition($refund, 'complete', 1, 'MPESA-REF-123', 'Verified against provider confirmation');
+    $refund = $workflow->transition($refund, 'complete', $order->user_id, 'MPESA-REF-123', 'Verified against provider confirmation');
     expect($refund->status)->toBe(Refund::STATUS_SUCCESSFUL)
         ->and($refund->provider_reference)->toBe('MPESA-REF-123')
         ->and($payment->fresh()->status)->toBe(Payment::STATUS_SUCCESSFUL)
@@ -112,6 +112,6 @@ it('prevents a refund from exceeding the successful payment refundable balance',
     ]);
 
     expect(fn () => app(\App\Services\RefundWorkflowService::class)
-        ->request($payment, '1000.01', 'Excess refund', 1))
+        ->request($payment, '1000.01', 'Excess refund', $order->user_id))
         ->toThrow(\Illuminate\Validation\ValidationException::class);
 });
