@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Order;
-use App\\Models\\Payment;
-use App\\Models\\Refund;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Refund;
 
 class OrderFinancialSummary
 {
@@ -83,8 +83,8 @@ class OrderFinancialSummary
 
     private function toMinorUnits(string $amount): int
     {
-        if (! preg_match('/^(\\d+)(?:\\.(\\d{1,2}))?$/', $amount, $matches)) {
-            throw new \\InvalidArgumentException('Financial amounts must be non-negative values with at most two decimal places.');
+        if (! preg_match('/^(\d+)(?:\.(\d{1,2}))?$/', $amount, $matches)) {
+            throw new \InvalidArgumentException('Financial amounts must be non-negative values with at most two decimal places.');
         }
 
         $whole = (int) $matches[1];
