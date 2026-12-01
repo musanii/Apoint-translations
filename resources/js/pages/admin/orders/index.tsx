@@ -34,7 +34,7 @@ type Props = {
 };
 
 type SharedProps = Record<string, unknown> & {
-    errors?: { order?: string };
+    errors?: { order?: string; documents?: string; delivery?: string };
     flash?: { success?: string };
 };
 
@@ -131,12 +131,12 @@ export default function AdminOrdersIndex({ orders, filters }: Props) {
                             {flash.success}
                         </p>
                     )}
-                    {errors?.order && (
+                    {(errors?.order || errors?.documents || errors?.delivery) && (
                         <p
                             role="alert"
                             className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
                         >
-                            {errors.order}
+                            {errors.order || errors.documents || errors.delivery}
                         </p>
                     )}
 
