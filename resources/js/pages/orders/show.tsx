@@ -10,6 +10,12 @@ type Order = {
     quote_reference: string;
     latest_payment: { status: string; provider_checkout_request_id: string | null; failure_reason: string | null } | null;
     delivery_documents: { id: number; original_name: string; mime_type: string; size: number; created_at: string | null }[];
+    delivery_status: string;
+    courier_name: string | null;
+    tracking_number: string | null;
+    dispatched_at: string | null;
+    delivered_at: string | null;
+    delivery_notes: string | null;
 };
 
 export default function ShowOrder({ order, canPayOnline }: { order: Order; canPayOnline: boolean }) {
@@ -48,6 +54,15 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
                             <div className="flex justify-between py-4"><strong>Total due</strong><strong className="font-serif text-xl">{money(order.total)}</strong></div>
                         </div>
                     </section>
+                    {order.delivery_method === 'physical' && <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-[#FAF6F0] p-5">
+                        <h2 className="font-serif text-xl font-semibold">Physical delivery</h2>
+                        <p className="mt-2 text-sm capitalize text-[#705B60]">Status: {order.delivery_status.replaceAll('_', ' ')}</p>
+                        {order.courier_name && <p className="mt-2 text-sm">Courier: <strong>{order.courier_name}</strong></p>}
+                        {order.tracking_number && <p className="mt-1 text-sm">Tracking reference: <strong>{order.tracking_number}</strong></p>}
+                        {order.dispatched_at && <p className="mt-1 text-xs text-[#705B60]">Dispatched: {new Date(order.dispatched_at).toLocaleString()}</p>}
+                        {order.delivered_at && <p className="mt-1 text-xs text-[#705B60]">Delivered: {new Date(order.delivered_at).toLocaleString()}</p>}
+                        {order.delivery_notes && <p className="mt-2 text-sm">{order.delivery_notes}</p>}
+                    </section>}
                     {order.delivery_documents.length > 0 && <section className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#FAF6F0] p-5">
                         <h2 className="font-serif text-xl font-semibold">Your delivered documents</h2>
                         <p className="mt-1 text-sm text-[#705B60]">Your completed files are stored privately and only available to your account.</p>
