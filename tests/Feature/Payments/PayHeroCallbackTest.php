@@ -162,3 +162,46 @@ test('unknown checkout request IDs are acknowledged without changing any payment
 
     expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
 });
+
+
+test('a failed payment can recover only after PayHero confirms the late success', function () {
+    $payment = payHeroPendingPayment();
+    $payment->update([
+        'status' => Payment::STATUS_FAILED,
+        'failure_reason' => 'Initial callback reported failure.',
+    ]);
+    $payment->order->update([
+        'payment_status' => Order::PAYMENT_STATUS_FAILED,
+        'status' => Order::STATUS_PENDING_PAYMENT,
+    ]);
+
+    fakePayHeroStatus($payment, 'SUCCESS', 'LATE123456');
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        0,
+        'Success',
+        ['MpesaReceiptNumber' => 'LATE123456'],
+    ))->assertOk()->assertJson(['status' => true]);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_SUCCESSFUL)
+        ->and($payment->fresh()->failure_reason)->toBeNull()
+        ->and($payment->fresh()->provider_reference)->toBe('LATE123456')
+        ->and($payment->order->fresh()->payment_status)->toBe(Order::PAYMENT_STATUS_PAID)
+        ->and($payment->order->fresh()->status)->toBe(Order::STATUS_CONFIRMED);
+});
+
+test('a failed callback is rejected if PayHero reports success', function () {
+    $payment = payHeroPendingPayment();
+    fakePayHeroStatus($payment, 'SUCCESS', 'RECEIPT123');
+
+    $this->postJson(route('payhero.callback'), payHeroCallback(
+        $payment,
+        1032,
+        'Failed',
+        ['ResultDesc' => 'Cancelled'],
+    ))->assertStatus(500);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING)
+        ->and($payment->order->fresh()->payment_status)->not->toBe(Order::PAYMENT_STATUS_FAILED);
+});
