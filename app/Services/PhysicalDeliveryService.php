@@ -53,7 +53,6 @@ class PhysicalDeliveryService
             ]);
 
             $this->statuses->complete($locked);
-            $this->notify($locked, 'Your order has been delivered', 'Order '.$locked->reference.' has been marked as delivered.', true);
 
             return $locked->refresh();
         });
