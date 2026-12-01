@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Payment;
-use App\\Models\\Refund;
-use App\\Models\\RefundEvent;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\Payment;
+use App\Models\Refund;
+use App\Models\RefundEvent;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class RefundWorkflowService
@@ -125,7 +125,7 @@ class RefundWorkflowService
 
     private function minorUnits(string $amount): int
     {
-        if (! preg_match('/^(\\d+)(?:\\.(\\d{1,2}))?$/', $amount, $matches)) {
+        if (! preg_match('/^(\d+)(?:\.(\d{1,2}))?$/', $amount, $matches)) {
             throw new InvalidArgumentException('Refund amounts must be non-negative values with at most two decimal places.');
         }
 
