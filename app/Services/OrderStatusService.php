@@ -42,7 +42,7 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_CONFIRMED) {
+            if ($order->status !== Order::STATUS_CONFIRMED || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only confirmed orders can start processing.'
                 );
@@ -69,7 +69,7 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_IN_PROGRESS) {
+            if ($order->status !== Order::STATUS_IN_PROGRESS || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only orders in progress can be completed.'
                 );
