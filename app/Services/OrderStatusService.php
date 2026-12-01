@@ -75,6 +75,12 @@ class OrderStatusService
                 );
             }
 
+            if ($order->delivery_method === 'digital' && ! $order->deliveryDocuments()->exists()) {
+                throw new InvalidArgumentException(
+                    'Digital orders must have final documents uploaded before they can be completed.'
+                );
+            }
+
             $order->update([
                 'status' => Order::STATUS_COMPLETED,
             ]);
