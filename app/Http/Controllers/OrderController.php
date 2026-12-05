@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Payment;
+use App\Services\RefundWorkflowService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,6 +25,7 @@ class OrderController extends Controller
         ]);
 
         $latestPayment = $order->payments->first();
+        $successfulPayments = $order->payments()->where('status', Payment::STATUS_SUCCESSFUL)->get(['id', 'reference', 'amount']);
         $payHeroConfigured = filled(config('services.payhero.username'))
             && filled(config('services.payhero.password'))
             && filled(config('services.payhero.callback_url'))
@@ -54,6 +59,23 @@ class OrderController extends Controller
                 ] : null,
             ],
             'canPayOnline' => $canPayOnline,
+            'successfulPayments' => $successfulPayments,
         ]);
+    }
+
+    public function requestRefund(Request $request, Order $order, RefundWorkflowService $workflow): RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+
+        $data = $request->validate([
+            'payment_id' => ['required', 'integer'],
+            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $payment = $order->payments()->whereKey($data['payment_id'])->firstOrFail();
+        $workflow->request($payment, (string) $data['amount'], $data['reason'], (int) $request->user()->id);
+
+        return back()->with('success', 'Your refund request has been submitted for review. No money has been transferred.');
     }
 }

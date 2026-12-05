@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\QuoteDraftController;
+use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\QuoteRequestController as AdminQuoteRequestController;
 use App\Http\Controllers\Admin\QuoteRequestDocumentController as AdminQuoteRequestDocumentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -34,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/quotes/{quote}/reject', [CustomerQuoteController::class, 'reject'])->name('quotes.reject');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
+    Route::post('/orders/{order}/refund-requests', [OrderController::class, 'requestRefund'])->name('orders.refund-requests.store');
     Route::post('/quote-requests', [QuoteRequestController::class, 'store'])->name('quote-requests.store');
     Route::get('/quote-requests/{quoteRequest}', [QuoteRequestController::class, 'show'])->name('quote-requests.show');
     Route::post('/quote-requests/{quoteRequest}/documents', [QuoteRequestDocumentController::class, 'store'])->name('quote-requests.documents.store');
@@ -44,6 +46,9 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/quote-requests', [AdminQuoteRequestController::class, 'index'])->name('quote-requests.index');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/reconciliation', [RefundController::class, 'index'])->name('reconciliation.index');
+    Route::post('/refunds', [RefundController::class, 'request'])->name('refunds.request');
+    Route::post('/refunds/{refund}/{action}', [RefundController::class, 'transition'])->whereIn('action', ['approve', 'process', 'complete', 'fail'])->name('refunds.transition');
     Route::post('/orders/{order}/start-processing', [AdminOrderController::class, 'startProcessing'])->name('orders.start-processing');
     Route::post('/orders/{order}/complete', [AdminOrderController::class, 'complete'])->name('orders.complete');
     Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');

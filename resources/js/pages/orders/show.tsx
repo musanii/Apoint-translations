@@ -10,14 +10,21 @@ type Order = {
     quote_reference: string;
     latest_payment: { status: string; provider_checkout_request_id: string | null; failure_reason: string | null } | null;
 };
+type SuccessfulPayment = { id: number; reference: string; amount: string };
 
-export default function ShowOrder({ order, canPayOnline }: { order: Order; canPayOnline: boolean }) {
+export default function ShowOrder({ order, canPayOnline, successfulPayments }: { order: Order; canPayOnline: boolean; successfulPayments: SuccessfulPayment[] }) {
     const { data, setData, post, processing, errors } = useForm({ phone_number: '' });
+    const refundForm = useForm({ payment_id: successfulPayments[0]?.id.toString() ?? '', amount: '', reason: '' });
     const page = usePage();
     const flash = (page.props as { flash?: { success?: string; error?: string } }).flash;
     const pageErrors = (page.props as { errors?: { payment?: string } }).errors;
     const money = (value: string) => order.currency.code + ' ' + Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const rows: [string, string][] = [['Subtotal', order.subtotal], ['Express service', order.express_fee], ['Certification', order.certification_fee], ['Courier / delivery', order.courier_fee]];
+
+    function requestRefund(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        refundForm.post('/orders/' + order.id + '/refund-requests', { preserveScroll: true, onSuccess: () => refundForm.reset('amount', 'reason') });
+    }
 
     function pay(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -62,6 +69,23 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
                         <div className="flex items-center gap-2 font-semibold"><Clock3 size={17}/> Payment is the next step</div>
                         <p className="mt-2 text-sm leading-6 text-[#705B60]">Your order is safely recorded and no payment has been taken. Online checkout is not available for this order yet. Please contact Apoint to arrange payment; we will update this page when checkout is available.</p>
                     </div>}
+                    {successfulPayments.length > 0 && <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-white p-5">
+                        <h2 className="font-serif text-xl font-semibold">Request a refund</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#705B60]">If you believe you overpaid or a payment was duplicated, submit a request for Apoint to review. This does not automatically transfer money.</p>
+                        <form onSubmit={requestRefund} className="mt-4 space-y-3">
+                            <label className="block text-sm font-semibold">Payment
+                                <select value={refundForm.data.payment_id} onChange={event => refundForm.setData('payment_id', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 bg-white px-3 py-3">{successfulPayments.map(payment => <option key={payment.id} value={payment.id}>{payment.reference} · {money(payment.amount)}</option>)}</select>
+                            </label>
+                            <label className="block text-sm font-semibold">Amount requested
+                                <input type="number" min="0.01" step="0.01" value={refundForm.data.amount} onChange={event => refundForm.setData('amount', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 px-3 py-3" required />
+                            </label>
+                            <label className="block text-sm font-semibold">Reason
+                                <textarea value={refundForm.data.reason} onChange={event => refundForm.setData('reason', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 px-3 py-3" rows={3} required />
+                            </label>
+                            {(refundForm.errors.amount || refundForm.errors.payment_id || refundForm.errors.reason) && <p role="alert" className="text-sm text-red-700">{refundForm.errors.amount || refundForm.errors.payment_id || refundForm.errors.reason}</p>}
+                            <button disabled={refundForm.processing} className="rounded-full bg-[#3A091A] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{refundForm.processing ? 'Submitting…' : 'Submit refund request'}</button>
+                        </form>
+                    </section>}
                     <p className="mt-6 text-center text-xs text-[#806D70]">Quotation {order.quote_reference} · Delivery preference: {order.delivery_method}</p>
                     <Link href="/dashboard" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#3A091A] px-5 py-3 font-semibold text-white hover:bg-[#4A1525]"><ReceiptText size={17} className="mr-2"/> View my dashboard</Link>
                 </div>
