@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'QGH123ABC',
+    ], 200)]);
+});
+
 it('marks a payment successful when PayHero confirms the M-Pesa payment', function () {
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
@@ -306,6 +316,13 @@ it('marks a payment failed when PayHero confirms an M-Pesa failure', function ()
         ],
     ];
 
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ], 200)]);
+
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->status)
@@ -343,6 +360,13 @@ it('does not process a duplicate failed callback twice', function () {
     ];
 
     $service = app(PayHeroCallbackService::class);
+
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ], 200)]);
 
     $firstResult = $service->handle($callback);
     $secondResult = $service->handle($callback);
@@ -492,7 +516,7 @@ it('recovers a failed payment after PayHero independently confirms late success'
     ]);
 
     Http::fake([
-        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
+        '*' => Http::response([
             'success' => true,
             'status' => 'SUCCESS',
             'reference' => 'PH-TEST-123',
@@ -513,6 +537,13 @@ it('recovers a failed payment after PayHero independently confirms late success'
             'MpesaReceiptNumber' => 'RCP123456',
         ],
     ];
+
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ], 200)]);
 
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
