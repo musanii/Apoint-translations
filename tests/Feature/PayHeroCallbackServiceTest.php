@@ -322,6 +322,13 @@ it('marks a payment failed when PayHero confirms an M-Pesa failure', function ()
         ],
     ];
 
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ], 200)]);
+
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->status)
@@ -536,14 +543,6 @@ it('recovers a failed payment after PayHero independently confirms late success'
             'MpesaReceiptNumber' => 'RCP123456',
         ],
     ];
-
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'FAILED',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-    ], 200)]);
-
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->fresh()->status)
@@ -642,7 +641,7 @@ it('rejects a late success when the verified receipt differs from the callback r
     ]);
 
     Http::fake([
-        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
+        '*' => Http::response([
             'success' => true,
             'status' => 'SUCCESS',
             'reference' => 'PH-TEST-123',
