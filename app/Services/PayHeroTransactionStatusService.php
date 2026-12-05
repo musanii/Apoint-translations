@@ -122,6 +122,15 @@ class PayHeroTransactionStatusService
             );
         }
 
+        // Some PayHero status responses omit amount; when supplied, it must match.
+        $verifiedAmount = $response['amount'] ?? $response['Amount'] ?? null;
+
+        if ($verifiedAmount !== null && (! is_numeric($verifiedAmount) || (float) $verifiedAmount !== (float) $payment->amount)) {
+            throw new InvalidArgumentException(
+                'The PayHero transaction amount does not match the payment.'
+            );
+        }
+
         $checkoutRequestId = $response['CheckoutRequestID'] ?? null;
 
         // PayHero documents this field as potentially empty in status lookups.
