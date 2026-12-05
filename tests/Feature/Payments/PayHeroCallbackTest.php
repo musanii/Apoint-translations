@@ -2,6 +2,7 @@
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\PayHeroApiClient;
 
 function payHeroPendingPayment(): Payment
 {
@@ -20,6 +21,23 @@ function payHeroPendingPayment(): Payment
     ]);
 }
 
+
+function fakePayHeroTransactionStatus(Payment $payment, string $status, ?string $receipt = null): void
+{
+    $client = Mockery::mock(PayHeroApiClient::class);
+    $client->shouldReceive('getTransactionStatus')
+        ->once()
+        ->with('PH-TEST-REFERENCE')
+        ->andReturn([
+            'success' => true,
+            'status' => $status,
+            'reference' => 'PH-TEST-REFERENCE',
+            'provider_reference' => $receipt,
+        ]);
+
+    app()->instance(PayHeroApiClient::class, $client);
+}
+
 function payHeroCallback(Payment $payment, int $resultCode, string $status, array $extra = []): array
 {
     return [
@@ -36,6 +54,7 @@ function payHeroCallback(Payment $payment, int $resultCode, string $status, arra
 
 test('successful PayHero callback marks the payment and order paid', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroTransactionStatus($payment, 'SUCCESS', 'QWE123456');
 
     $this->postJson(route('payhero.callback'), payHeroCallback(
         $payment,
@@ -55,6 +74,7 @@ test('successful PayHero callback marks the payment and order paid', function ()
 
 test('repeated successful PayHero callbacks do not duplicate payment records', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroTransactionStatus($payment, 'SUCCESS', 'QWE654321');
     $payload = payHeroCallback($payment, 0, 'Success', [
         'MpesaReceiptNumber' => 'QWE654321',
     ]);
@@ -68,6 +88,7 @@ test('repeated successful PayHero callbacks do not duplicate payment records', f
 
 test('failed PayHero callback never marks an order as paid', function () {
     $payment = payHeroPendingPayment();
+    fakePayHeroTransactionStatus($payment, 'FAILED');
 
     $this->postJson(route('payhero.callback'), payHeroCallback(
         $payment,

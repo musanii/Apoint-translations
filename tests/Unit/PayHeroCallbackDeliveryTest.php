@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\PayHeroCallbackService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     Artisan::call('migrate:fresh', ['--force' => true]);
@@ -22,13 +23,19 @@ function makePayHeroCallbackForDelivery(Payment $payment): array
             'ResultCode' => 0,
             'Status' => 'Success',
             'Amount' => (float) $payment->amount,
-            'MpesaReceiptNumber' => 'DELIVERY'.fake()->unique()->numerify('######'),
+            'MpesaReceiptNumber' => 'DELIVERY123456',
         ],
     ];
 }
 
 it('creates payment notifications and sends one email for a successful callback only once', function () {
     Mail::fake();
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-DELIVERY-REF',
+        'provider_reference' => 'DELIVERY123456',
+    ], 200)]);
 
     $order = Order::factory()->create();
     $payment = Payment::factory()->create([
