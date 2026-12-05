@@ -93,8 +93,10 @@ class ReportController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        $from = CarbonImmutable::parse($validated['from'] ?? now()->subDays(29)->toDateString())->startOfDay();
-        $to = CarbonImmutable::parse($validated['to'] ?? now()->toDateString())->endOfDay();
+        $toDate = $validated['to'] ?? now()->toDateString();
+        $fromDate = $validated['from'] ?? CarbonImmutable::parse($toDate)->subDays(29)->toDateString();
+        $from = CarbonImmutable::parse($fromDate)->startOfDay();
+        $to = CarbonImmutable::parse($toDate)->endOfDay();
 
         abort_if($from->diffInDays($to) > 366, 422, 'Report date ranges cannot exceed 366 days.');
 
