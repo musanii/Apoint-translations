@@ -109,6 +109,10 @@ class ReportController extends Controller
             return "'".$value;
         }
 
-        return is_scalar($value) || $value === null ? ($value ?? '') : '';
+        if (is_int($value) || is_float($value)) {
+            return $value;
+        }
+
+        return $value === null ? '' : (string) $value;
     }
 }
