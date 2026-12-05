@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
     ClipboardList,
     Clock,
@@ -114,16 +114,6 @@ export default function AdminDashboard({ counts }: Props) {
                         >
                             Manage orders
                         </a>
-                    </section>
-
-                    <section className="mt-5 rounded-2xl border border-[#3A091A]/10 bg-white p-6">
-                        <h2 className="font-serif text-2xl">Financial reconciliation</h2>
-                        <p className="mt-2 text-sm leading-6 text-[#705B60]">
-                            Review outstanding balances, overpayments, possible duplicate payments, and the refund audit trail.
-                        </p>
-                        <Link href="/admin/reconciliation" className="mt-5 inline-flex rounded-full bg-[#3A091A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#4A1525]">
-                            Open reconciliation
-                        </Link>
                     </section>
 
                     <section className="mt-8 rounded-2xl border border-[#D4AF37]/35 bg-white p-6">

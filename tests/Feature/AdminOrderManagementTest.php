@@ -30,6 +30,8 @@ it('allows administrators to move a paid order through fulfilment', function () 
     $order = Order::factory()->create([
         'status' => Order::STATUS_CONFIRMED,
         'payment_status' => Order::PAYMENT_STATUS_PAID,
+        'delivery_method' => 'physical',
+        'delivery_status' => 'pending',
     ]);
 
     $this->actingAs($admin)
@@ -39,7 +41,12 @@ it('allows administrators to move a paid order through fulfilment', function () 
 
     expect($order->fresh()->status)->toBe(Order::STATUS_IN_PROGRESS);
 
-    $this->post(route('admin.orders.complete', $order))
+    $this->post(route('admin.orders.dispatch', $order), [
+        'courier_name' => 'Test Courier',
+        'tracking_number' => 'TRACK-123',
+    ])->assertRedirect()->assertSessionHas('success');
+
+    $this->post(route('admin.orders.mark-delivered', $order))
         ->assertRedirect()
         ->assertSessionHas('success');
 

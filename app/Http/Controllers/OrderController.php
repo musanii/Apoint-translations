@@ -22,6 +22,7 @@ class OrderController extends Controller
             'quote.currency:id,code,symbol',
             'quote.quoteRequest.service:id,name',
             'payments' => fn ($query) => $query->latest()->limit(1),
+            'deliveryDocuments' => fn ($query) => $query->latest(),
         ]);
 
         $latestPayment = $order->payments->first();
@@ -49,9 +50,22 @@ class OrderController extends Controller
                 'courier_fee' => $order->courier_fee,
                 'total' => $order->total,
                 'delivery_method' => $order->delivery_method,
+                'delivery_status' => $order->delivery_status,
+                'courier_name' => $order->courier_name,
+                'tracking_number' => $order->tracking_number,
+                'dispatched_at' => $order->dispatched_at?->toIso8601String(),
+                'delivered_at' => $order->delivered_at?->toIso8601String(),
+                'delivery_notes' => $order->delivery_notes,
                 'currency' => $order->currency,
                 'service' => $order->quote->quoteRequest->service->name,
                 'quote_reference' => $order->quote->reference,
+                'delivery_documents' => $order->deliveryDocuments->map(fn ($document): array => [
+                    'id' => $document->id,
+                    'original_name' => $document->original_name,
+                    'mime_type' => $document->mime_type,
+                    'size' => $document->size,
+                    'created_at' => $document->created_at?->toIso8601String(),
+                ])->all(),
                 'latest_payment' => $latestPayment ? [
                     'status' => $latestPayment->status,
                     'provider_checkout_request_id' => $latestPayment->provider_checkout_request_id,

@@ -42,6 +42,13 @@ class OrderController extends Controller
                 'orders.status',
                 'orders.payment_status',
                 'orders.total',
+                'orders.delivery_method',
+                'orders.delivery_status',
+                'orders.courier_name',
+                'orders.tracking_number',
+                'orders.dispatched_at',
+                'orders.delivered_at',
+                'orders.delivery_notes',
                 'currencies.code as currency',
                 'orders.created_at',
             ])
@@ -69,6 +76,12 @@ class OrderController extends Controller
                     'status' => (string) $order->status,
                     'payment_status' => (string) $order->payment_status,
                     'total' => (string) $order->total,
+                    'delivery_method' => (string) $order->delivery_method,
+                    'delivery_status' => (string) $order->delivery_status,
+                    'courier_name' => $order->courier_name,
+                    'tracking_number' => $order->tracking_number,
+                    'dispatched_at' => $order->dispatched_at,
+                    'delivered_at' => $order->delivered_at,
                     'currency' => (string) $order->currency,
                     'created_at' => is_string($order->created_at)
                         ? Carbon::parse($order->created_at)->toIso8601String()

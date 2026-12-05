@@ -43,6 +43,12 @@ class Order extends Model
         'courier_fee',
         'total',
         'delivery_method',
+        'delivery_status',
+        'courier_name',
+        'tracking_number',
+        'dispatched_at',
+        'delivered_at',
+        'delivery_notes',
         'recipient_name',
         'recipient_phone',
         'delivery_country',
@@ -64,6 +70,8 @@ class Order extends Model
             'courier_fee' => 'decimal:2',
             'total' => 'decimal:2',
             'paid_at' => 'datetime',
+            'dispatched_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -85,5 +93,10 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function deliveryDocuments(): HasMany
+    {
+        return $this->hasMany(OrderDeliveryDocument::class);
     }
 }

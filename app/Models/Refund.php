@@ -14,8 +14,6 @@ class Refund extends Model
 
     public const STATUS_PENDING = 'pending';
 
-    public const STATUS_APPROVED = 'approved';
-
     public const STATUS_PROCESSING = 'processing';
 
     public const STATUS_SUCCESSFUL = 'successful';
@@ -49,8 +47,8 @@ class Refund extends Model
         return $this->belongsTo(Payment::class);
     }
 
-    public function events(): HasMany
+    public function refunds(): HasMany
     {
-        return $this->hasMany(RefundEvent::class);
+        return $this->hasMany(Refund::class);
     }
 }

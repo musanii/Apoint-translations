@@ -42,7 +42,7 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_CONFIRMED) {
+            if ($order->status !== Order::STATUS_CONFIRMED || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only confirmed orders can start processing.'
                 );
@@ -69,9 +69,21 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_IN_PROGRESS) {
+            if ($order->status !== Order::STATUS_IN_PROGRESS || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only orders in progress can be completed.'
+                );
+            }
+
+            if ($order->delivery_method === 'physical' && $order->delivery_status !== 'delivered') {
+                throw new InvalidArgumentException(
+                    'Physical orders must be marked delivered before they can be completed.'
+                );
+            }
+
+            if ($order->delivery_method === 'digital' && ! $order->deliveryDocuments()->exists()) {
+                throw new InvalidArgumentException(
+                    'Digital orders must have final documents uploaded before they can be completed.'
                 );
             }
 
@@ -81,7 +93,7 @@ class OrderStatusService
             $this->notifyCustomer(
                 $order,
                 'Your order is complete',
-                'Order '.$order->reference.' has been completed. Please contact Apoint to arrange collection or delivery.',
+                'Order '.$order->reference.' has been completed. You can review the latest delivery details from your account.',
                 'order',
                 true,
             );
