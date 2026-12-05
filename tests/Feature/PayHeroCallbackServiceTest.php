@@ -3,10 +3,21 @@
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\PayHeroCallbackService;
+use App\Services\PayHeroApiClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
+
+function mockPayHeroTransactionStatus(array $response): void
+{
+    $client = Mockery::mock(PayHeroApiClient::class);
+    $client->shouldReceive('getTransactionStatus')
+        ->with('PH-TEST-123')
+        ->zeroOrMoreTimes()
+        ->andReturn($response);
+
+    app()->instance(PayHeroApiClient::class, $client);
+}
 
 it('marks a payment successful when PayHero confirms the M-Pesa payment', function () {
     $payment = Payment::factory()->create([
@@ -32,13 +43,7 @@ it('marks a payment successful when PayHero confirms the M-Pesa payment', functi
         ],
     ];
 
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'SUCCESS',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-        'provider_reference' => 'QGH123ABC',
-    ], 200)]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'SUCCESS','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123','provider_reference' => 'QGH123ABC'});
 
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
@@ -79,13 +84,7 @@ it('does not process a duplicate successful callback twice', function () {
     $service = app(PayHeroCallbackService::class);
 
     $service->handle($callback);
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'SUCCESS',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-        'provider_reference' => 'QGH123ABC',
-    ], 200)]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'SUCCESS','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123','provider_reference' => 'QGH123ABC'});
 
     $result = $service->handle($callback);
 
@@ -322,12 +321,7 @@ it('marks a payment failed when PayHero confirms an M-Pesa failure', function ()
         ],
     ];
 
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'FAILED',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-    ], 200)]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'FAILED','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123'});
 
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
@@ -367,12 +361,7 @@ it('does not process a duplicate failed callback twice', function () {
 
     $service = app(PayHeroCallbackService::class);
 
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'FAILED',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-    ], 200)]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'FAILED','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123'});
 
     $firstResult = $service->handle($callback);
     $secondResult = $service->handle($callback);
@@ -521,16 +510,7 @@ it('recovers a failed payment after PayHero independently confirms late success'
         'provider_checkout_request_id' => 'checkout-123',
     ]);
 
-    Http::fake([
-        '*' => Http::response([
-            'success' => true,
-            'status' => 'SUCCESS',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-            'provider_reference' => 'RCP123456',
-        ], 200),
-    ]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'SUCCESS','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123','amount' => 100,'provider_reference' => 'RCP123456'});
 
     $callback = [
         'status' => true,
@@ -584,15 +564,7 @@ it('does not recover a failed payment when PayHero has not confirmed late succes
         'failure_reason' => 'Payment timed out.',
     ]);
 
-    Http::fake([
-        '*' => Http::response([
-            'success' => true,
-            'status' => 'QUEUED',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-        ], 200),
-    ]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'QUEUED','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123','amount' => 100});
 
     $callback = [
         'status' => true,
@@ -640,16 +612,7 @@ it('rejects a late success when the verified receipt differs from the callback r
         'failure_reason' => 'Payment timed out.',
     ]);
 
-    Http::fake([
-        '*' => Http::response([
-            'success' => true,
-            'status' => 'SUCCESS',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-            'provider_reference' => 'RCP-VERIFIED-999',
-        ], 200),
-    ]);
+    mockPayHeroTransactionStatus({'success' => true,'status' => 'SUCCESS','reference' => 'PH-TEST-123','CheckoutRequestID' => 'checkout-123','amount' => 100,'provider_reference' => 'RCP-VERIFIED-999'});
 
     $callback = [
         'status' => true,
