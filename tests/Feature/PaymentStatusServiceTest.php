@@ -59,10 +59,12 @@ it('does not mark a payment as failed when it was already marked successful', fu
     $service->markSuccessful($payment, 'MPESA-TRANSACTION-123');
 
     // Reconciliation subsequently tries to mark the stale payment failed.
-    expect(fn () => $service->markFailed(
+    $result = $service->markFailed(
         $stalePayment,
         'Payment was declined.'
-    ))->toThrow(InvalidArgumentException::class);
+    );
+
+    expect($result->status)->toBe(Payment::STATUS_SUCCESSFUL);
 
     expect($payment->fresh()->status)
         ->toBe(Payment::STATUS_SUCCESSFUL)
