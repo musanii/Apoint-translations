@@ -28,6 +28,7 @@ it('verifies a late payment using the PayHero transaction reference', function (
             'reference' => 'PH-TEST-123',
             'CheckoutRequestID' => 'checkout-123',
             'amount' => $payment->amount,
+            'provider_reference' => 'RCP123456',
         ]);
 
     app()->instance(PayHeroApiClient::class, $apiClient);
