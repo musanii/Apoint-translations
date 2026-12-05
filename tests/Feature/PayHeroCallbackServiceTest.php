@@ -8,16 +8,6 @@ use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
-beforeEach(function () {
-    Http::fake(['*' => Http::response([
-        'success' => true,
-        'status' => 'SUCCESS',
-        'reference' => 'PH-TEST-123',
-        'CheckoutRequestID' => 'checkout-123',
-        'provider_reference' => 'QGH123ABC',
-    ], 200)]);
-});
-
 it('marks a payment successful when PayHero confirms the M-Pesa payment', function () {
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
@@ -41,6 +31,14 @@ it('marks a payment successful when PayHero confirms the M-Pesa payment', functi
             'Status' => 'Success',
         ],
     ];
+
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'QGH123ABC',
+    ], 200)]);
 
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
@@ -81,6 +79,14 @@ it('does not process a duplicate successful callback twice', function () {
     $service = app(PayHeroCallbackService::class);
 
     $service->handle($callback);
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'QGH123ABC',
+    ], 200)]);
+
     $result = $service->handle($callback);
 
     expect($result->status)
