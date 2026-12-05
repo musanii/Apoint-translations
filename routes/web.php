@@ -42,8 +42,8 @@ Route::middleware('auth')->get('/dashboard', DashboardController::class)->name('
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
-    Route::get('/reports', [\\App\\Http\\Controllers\\Admin\\ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/export', [\\App\\Http\\Controllers\\Admin\\ReportController::class, 'export'])->name('reports.export');
+    Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [\App\Http\Controllers\Admin\ReportController::class, 'export'])->name('reports.export');
     Route::get('/quote-requests', [AdminQuoteRequestController::class, 'index'])->name('quote-requests.index');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::post('/orders/{order}/start-processing', [AdminOrderController::class, 'startProcessing'])->name('orders.start-processing');
