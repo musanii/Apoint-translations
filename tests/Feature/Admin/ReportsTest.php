@@ -1,6 +1,12 @@
 <?php
 
+use App\Models\Currency;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Refund;
 use App\Models\User;
+use App\Services\AdminReportingService;
+use Carbon\CarbonImmutable;
 
 test('admin reports are restricted to administrators', function () {
     $user = User::factory()->create(['is_admin' => false]);
