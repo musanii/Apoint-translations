@@ -142,7 +142,6 @@ export default function AdminDashboard({ counts }: Props) {
                             Open reports
                         </a>
                     </section>
-
                 </main>
             </div>
         </>
