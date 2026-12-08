@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
 import Navbar from '@/components/website/navbar';
 import ServicesSection from '@/components/website/services-section';
 import LanguagesSection from '@/components/website/languages-section';
@@ -73,7 +74,7 @@ export default function Welcome({ services }: { services: Service[] }) {
                         </div>
 
                         {/* Hero image */}
-                        <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
+                        <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
                             <div className="absolute -right-4 -bottom-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
 
                             <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-[#3A091A]/15">
