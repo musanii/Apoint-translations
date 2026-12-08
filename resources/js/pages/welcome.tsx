@@ -25,7 +25,9 @@ export default function Welcome({ services }: { services: Service[] }) {
                 <Navbar />
 
                 <main>
-                    <section className="relative isolate mx-auto grid max-w-7xl items-center gap-12 overflow-hidden px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">\n                        <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[8%] -z-10 h-80 w-80 rounded-full bg-[#E8B4B8]/35 blur-3xl" />\n                        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-[28%] -z-10 h-72 w-72 rounded-full bg-[#D4AF37]/15 blur-3xl" />
+                    <section className="relative isolate mx-auto grid max-w-7xl items-center gap-12 overflow-hidden px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">
+                        <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[8%] -z-10 h-80 w-80 rounded-full bg-[#E8B4B8]/35 blur-3xl" />
+                        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-[28%] -z-10 h-72 w-72 rounded-full bg-[#D4AF37]/15 blur-3xl" />
                         {/* Hero text */}
                         <div className="max-w-xl" data-reveal>
                             <p className="mb-6 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-[#8B5260] uppercase">
@@ -71,7 +73,7 @@ export default function Welcome({ services }: { services: Service[] }) {
                         </div>
 
                         {/* Hero image */}
-                        <div className="relative">
+                        <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
                             <div className="absolute -right-4 -bottom-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
 
                             <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-[#3A091A]/15">
@@ -100,7 +102,8 @@ export default function Welcome({ services }: { services: Service[] }) {
                     <AboutSection />
                     <ContactSection />
                 </main>
-                <Footer />\n                <ScrollToTop />
+                <Footer />
+                <ScrollToTop />
             </div>
         </>
     );

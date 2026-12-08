@@ -9,6 +9,7 @@ export default function ScrollToTop() {
         updateVisibility();
         window.addEventListener('scroll', updateVisibility, { passive: true });
 
+        document.documentElement.classList.add('motion-ready');
         const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

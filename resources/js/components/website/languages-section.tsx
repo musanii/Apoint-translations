@@ -18,7 +18,7 @@ export default function LanguagesSection() {
         <section id="languages" className="overflow-hidden bg-[#FAF6F0] px-6 py-20 md:py-28">
             <div className="mx-auto max-w-7xl lg:px-2">
                 <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-                    <div>
+                    <div data-reveal>
                         <p className="text-xs font-semibold tracking-[0.25em] text-[#A76D78] uppercase">
                             Languages We Work With
                         </p>
