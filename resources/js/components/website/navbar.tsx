@@ -4,7 +4,7 @@ export default function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     return (
-        <header className="x-50 sticky top-0 border-b border-[#3A091A]/10 bg-[#FAF6F0]/95 backdrop-blur-md">
+        <header className="sticky top-0 z-50 border-b border-[#3A091A]/10 bg-[#FAF6F0]/80 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-[#FAF6F0]/70">
             <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
                 {/*Brand*/}
                 <a href="/" className="flex items-center gap-3">

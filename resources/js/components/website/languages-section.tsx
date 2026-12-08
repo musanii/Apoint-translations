@@ -15,7 +15,7 @@ const languages = [
 
 export default function LanguagesSection() {
     return (
-        <section id="languages" className="bg-[#FAF6F0] px-6 py-20 md:py-28">
+        <section id="languages" className="overflow-hidden bg-[#FAF6F0] px-6 py-20 md:py-28">
             <div className="mx-auto max-w-7xl lg:px-2">
                 <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
                     <div>
@@ -45,11 +45,11 @@ export default function LanguagesSection() {
                         </a>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="apoint-horizontal-scroller -mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-4 sm:grid sm:grid-cols-3 sm:overflow-visible" aria-label="Languages supported">
                         {languages.map((language) => (
                             <div
                                 key={language.name}
-                                className="rounded-xl border border-[#3A091A]/10 bg-white px-4 py-5 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-lg hover:shadow-[#3A091A]/5"
+                                className="apoint-glass min-w-[10.5rem] snap-start rounded-xl px-4 py-5 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-lg hover:shadow-[#3A091A]/5 sm:min-w-0" data-reveal
                             >
                                 <div className="mb-3 h-1 w-8 rounded-full bg-[#D4AF37]" />
 
