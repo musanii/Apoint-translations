@@ -22,6 +22,16 @@ class PaymentStatusService
                 ->lockForUpdate()
                 ->findOrFail($payment->id);
 
+            if ($payment->status === Payment::STATUS_SUCCESSFUL) {
+                if ($payment->provider_reference === $providerReference) {
+                    return $payment;
+                }
+
+                throw new InvalidArgumentException(
+                    'This payment was already completed with a different provider reference.'
+                );
+            }
+
             if ($payment->status !== Payment::STATUS_PENDING) {
                 throw new InvalidArgumentException('Only pending payments can be marked successful.');
             }
@@ -83,6 +93,16 @@ class PaymentStatusService
             $payment = Payment::query()
                 ->lockForUpdate()
                 ->findOrFail($payment->id);
+
+            if ($payment->status === Payment::STATUS_SUCCESSFUL) {
+                if ($payment->provider_reference === $providerReference) {
+                    return $payment;
+                }
+
+                throw new InvalidArgumentException(
+                    'This payment was already recovered with a different provider reference.'
+                );
+            }
 
             if ($payment->status !== Payment::STATUS_FAILED) {
                 throw new InvalidArgumentException(
@@ -169,6 +189,10 @@ class PaymentStatusService
             $payment = Payment::query()
                 ->lockForUpdate()
                 ->findOrFail($payment->id);
+
+            if (in_array($payment->status, [Payment::STATUS_FAILED, Payment::STATUS_SUCCESSFUL], true)) {
+                return $payment;
+            }
 
             if ($payment->status !== Payment::STATUS_PENDING) {
                 throw new InvalidArgumentException('Only pending payments can be marked failed.');

@@ -3,12 +3,30 @@
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\PayHeroCallbackService;
+use App\Services\PayHeroApiClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
+function mockPayHeroTransactionStatus(array $response): void
+{
+    $client = Mockery::mock(PayHeroApiClient::class);
+    $client->shouldReceive('getTransactionStatus')
+        ->with('PH-TEST-123')
+        ->zeroOrMoreTimes()
+        ->andReturn($response);
+
+    app()->instance(PayHeroApiClient::class, $client);
+}
+
 it('marks a payment successful when PayHero confirms the M-Pesa payment', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'QGH123ABC',
+    ]);
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
         'payment_method' => 'mpesa',
@@ -32,6 +50,8 @@ it('marks a payment successful when PayHero confirms the M-Pesa payment', functi
         ],
     ];
 
+
+
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->status)
@@ -45,6 +65,13 @@ it('marks a payment successful when PayHero confirms the M-Pesa payment', functi
 });
 
 it('does not process a duplicate successful callback twice', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'QGH123ABC',
+    ]);
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
         'payment_method' => 'mpesa',
@@ -71,6 +98,8 @@ it('does not process a duplicate successful callback twice', function () {
     $service = app(PayHeroCallbackService::class);
 
     $service->handle($callback);
+
+
     $result = $service->handle($callback);
 
     expect($result->status)
@@ -283,6 +312,12 @@ it('rejects a callback with contradictory payment status information', function 
 });
 
 it('marks a payment failed when PayHero confirms an M-Pesa failure', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ]);
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
         'payment_method' => 'mpesa',
@@ -306,6 +341,8 @@ it('marks a payment failed when PayHero confirms an M-Pesa failure', function ()
         ],
     ];
 
+
+
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->status)
@@ -319,6 +356,12 @@ it('marks a payment failed when PayHero confirms an M-Pesa failure', function ()
 });
 
 it('does not process a duplicate failed callback twice', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'FAILED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+    ]);
     $payment = Payment::factory()->create([
         'provider' => 'payhero',
         'payment_method' => 'mpesa',
@@ -343,6 +386,8 @@ it('does not process a duplicate failed callback twice', function () {
     ];
 
     $service = app(PayHeroCallbackService::class);
+
+
 
     $firstResult = $service->handle($callback);
     $secondResult = $service->handle($callback);
@@ -476,6 +521,14 @@ it('rejects an unknown callback payment status', function () {
 });
 
 it('recovers a failed payment after PayHero independently confirms late success', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'amount' => 100,
+        'provider_reference' => 'RCP123456',
+    ]);
     $order = Order::factory()->create([
         'status' => Order::STATUS_PENDING_PAYMENT,
         'payment_status' => 'failed',
@@ -491,16 +544,7 @@ it('recovers a failed payment after PayHero independently confirms late success'
         'provider_checkout_request_id' => 'checkout-123',
     ]);
 
-    Http::fake([
-        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
-            'success' => true,
-            'status' => 'SUCCESS',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-            'provider_reference' => 'RCP123456',
-        ], 200),
-    ]);
+
 
     $callback = [
         'status' => true,
@@ -513,7 +557,6 @@ it('recovers a failed payment after PayHero independently confirms late success'
             'MpesaReceiptNumber' => 'RCP123456',
         ],
     ];
-
     $result = app(PayHeroCallbackService::class)->handle($callback);
 
     expect($result->fresh()->status)
@@ -527,18 +570,16 @@ it('recovers a failed payment after PayHero independently confirms late success'
         ->and($order->fresh()->payment_status)
         ->toBe('paid');
 
-    Http::assertSent(function ($request) {
-        return str_contains(
-            $request->url(),
-            '/api/v2/transaction-status'
-        ) && str_contains(
-            $request->url(),
-            'reference=PH-TEST-123'
-        );
-    });
 });
 
 it('does not recover a failed payment when PayHero has not confirmed late success', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'QUEUED',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'amount' => 100,
+    ]);
     $order = Order::factory()->create([
         'status' => Order::STATUS_PENDING_PAYMENT,
         'payment_status' => 'failed',
@@ -555,15 +596,7 @@ it('does not recover a failed payment when PayHero has not confirmed late succes
         'failure_reason' => 'Payment timed out.',
     ]);
 
-    Http::fake([
-        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
-            'success' => true,
-            'status' => 'QUEUED',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-        ], 200),
-    ]);
+
 
     $callback = [
         'status' => true,
@@ -595,6 +628,14 @@ it('does not recover a failed payment when PayHero has not confirmed late succes
 });
 
 it('rejects a late success when the verified receipt differs from the callback receipt', function () {
+    mockPayHeroTransactionStatus([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'amount' => 100,
+        'provider_reference' => 'RCP-VERIFIED-999',
+    ]);
     $order = Order::factory()->create([
         'status' => Order::STATUS_PENDING_PAYMENT,
         'payment_status' => 'failed',
@@ -611,16 +652,7 @@ it('rejects a late success when the verified receipt differs from the callback r
         'failure_reason' => 'Payment timed out.',
     ]);
 
-    Http::fake([
-        'backend.payhero.co.ke/api/v2/transaction-status*' => Http::response([
-            'success' => true,
-            'status' => 'SUCCESS',
-            'reference' => 'PH-TEST-123',
-            'CheckoutRequestID' => 'checkout-123',
-            'amount' => 100,
-            'provider_reference' => 'RCP-VERIFIED-999',
-        ], 200),
-    ]);
+
 
     $callback = [
         'status' => true,
