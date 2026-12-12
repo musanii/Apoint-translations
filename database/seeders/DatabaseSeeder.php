@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             ServiceSeeder::class,
+            SeoPageSeeder::class,
             CurrencySeeder::class,
             LanguageSeeder::class,
             PricingRuleSeeder::class,
