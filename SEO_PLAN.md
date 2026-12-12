@@ -9,7 +9,7 @@
 ## Baseline and constraints
 - The public marketing experience is currently a single-page homepage with section anchors.
 - Services are database-driven, but dedicated indexable service detail pages are not yet part of the public route structure.
-- The production canonical domain is not confirmed in repository configuration. Set APP_URL to the final HTTPS domain before publishing canonical URLs, sitemap references or Search Console properties.
+- The owner has purchased apoint.co.ke. Use https://apoint.co.ke as the intended canonical origin; DNS records, hosting configuration, HTTPS certificate issuance and www-to-apex redirects must still be verified before launch. Set production APP_URL=https://apoint.co.ke.
 - Do not claim sworn, court-certified, embassy-approved, notarized or government-accredited status unless Apoint has verified the credentials and jurisdiction-specific requirements.
 
 ## Keyword strategy
@@ -48,7 +48,7 @@ Publish only pages for services and language pairs Apoint can genuinely fulfil. 
 - Link related service pages, language-pair pages and guides contextually.
 
 ## Technical SEO
-- Confirm the production domain and configure Laravel APP_URL to its HTTPS origin.
+- Configure DNS and hosting for apoint.co.ke, issue and verify its HTTPS certificate, redirect www.apoint.co.ke to https://apoint.co.ke, and set production APP_URL=https://apoint.co.ke.
 - Add absolute canonical URLs and Open Graph/Twitter metadata to every public page.
 - Generate /sitemap.xml from published public pages and reference its absolute URL in robots.txt.
 - Keep authenticated dashboards, quote workflows, payment callbacks and private customer documents out of the sitemap; use authentication and appropriate noindex handling.
@@ -74,7 +74,7 @@ Publish only pages for services and language pairs Apoint can genuinely fulfil. 
 Each guide should answer a real question, cite authoritative sources for official requirements, link to a service page and provide a useful next step.
 
 ## 90-day rollout
-**Weeks 1–2 — Foundation:** confirm domain, actual service scope and business details; configure Search Console, analytics with privacy considerations, sitemap and indexing checks; complete metadata and technical crawl checks.
+**Weeks 1–2 — Foundation:** finish DNS/SSL and canonical-host redirects for apoint.co.ke; confirm actual service scope and public business details; configure Search Console, analytics with privacy considerations, sitemap and indexing checks; complete metadata and technical crawl checks.
 
 **Weeks 3–6 — Landing pages:** publish the four core service pages with unique copy and clear quote CTAs; publish only the highest-confidence language-pair pages; add internal links and relevant structured data.
 
