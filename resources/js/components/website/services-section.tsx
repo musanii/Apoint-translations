@@ -1,4 +1,5 @@
 import type { Service } from '@/types/service';
+import type { CSSProperties } from 'react';
 
 type ServicesSectionProps = {
     services: Service[];
@@ -6,9 +7,9 @@ type ServicesSectionProps = {
 
 export default function ServicesSection({ services }: ServicesSectionProps) {
     return (
-        <section id="services" className="bg-white px-6 py-20 md:py-28">
+        <section id="services" className="relative bg-gradient-to-b from-white to-[#FAF6F0] px-6 py-20 md:py-28">
             <div className="mx-auto max-w-7xl lg:px-2">
-                <div className="mx-auto max-w-2xl text-center">
+                <div className="mx-auto max-w-2xl text-center" data-reveal>
                     <p className="text-xs font-semibold tracking-[0.25em] text-[#A76D78] uppercase">
                         What We Do
                     </p>
@@ -27,7 +28,7 @@ export default function ServicesSection({ services }: ServicesSectionProps) {
                     {services.map((service, index) => (
                         <article
                             key={service.id}
-                            className="group rounded-2xl border border-[#3A091A]/10 bg-[#FAF6F0] p-7 transition duration-300 hover:-translate-y-2 hover:border-[#D4AF37]/60 hover:bg-white hover:shadow-xl hover:shadow-[#3A091A]/5"
+                            className="apoint-glass group rounded-2xl !border-[#3A091A]/[0.07] p-7 transition duration-300 hover:-translate-y-2 hover:!border-[#D4AF37]/60 hover:bg-white/90 hover:shadow-xl hover:shadow-[#3A091A]/10" data-reveal style={{ "--reveal-delay": `${(index % 3) * 80}ms` } as CSSProperties}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#3A091A] text-xl font-[var(--font-apoint-heading)] text-[#E8B4B8]">
