@@ -25,10 +25,15 @@ use App\Models\SeoPage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('welcome', [
+Route::get('/', function () {
+    $seo = SeoPage::query()->where('page_key', 'home')->first();
+
+    return Inertia::render('welcome', [
     'services' => Service::where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'description']),
-    'seo' => SeoPage::query()->where('page_key', 'home')->first(),
-]))->name('home');
+    'seo' => $seo,
+    'canonicalUrl' => rtrim(config('app.url'), '/') . '/',
+    ]);
+})->name('home');
 Route::get('/calculator/options', [CalculatorController::class, 'options'])->name('calculator.options');
 Route::get('/calculator/calculate', [CalculatorController::class, 'calculate'])->name('calculator.calculate');
 

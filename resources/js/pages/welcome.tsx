@@ -12,16 +12,16 @@ import ScrollToTop from '@/components/website/scroll-to-top';
 
 type SeoMetadata = { title: string | null; description: string | null; canonical_url: string | null; og_image: string | null; is_indexable: boolean } | null;
 
-export default function Welcome({ services, seo }: { services: Service[]; seo: SeoMetadata }) {
+export default function Welcome({ services, seo, canonicalUrl }: { services: Service[]; seo: SeoMetadata; canonicalUrl: string }) {
     return (
         <>
             <Head title={seo?.title || "Professional Translation Services in Kenya"}>
                 <meta head-key="description" name="description" content={seo?.description || "Apoint Translations provides professional document, certified, business and legal translation, localization and language services from Kenya to clients worldwide. Request a quote."} />
-                <meta head-key="og:title" property="og:title" content="Apoint Translations | Professional Translation Services in Kenya" />
-                <meta head-key="og:description" property="og:description" content="Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide." />
+                <meta head-key="og:title" property="og:title" content={seo?.title || "Apoint Translations | Professional Translation Services in Kenya"} />
+                <meta head-key="og:description" property="og:description" content={seo?.description || "Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide."} />
                 <meta head-key="og:type" property="og:type" content="website" />
                 {seo?.og_image && <meta head-key="og:image" property="og:image" content={seo.og_image} />}
-                {seo?.canonical_url && <link head-key="canonical" rel="canonical" href={seo.canonical_url} />}
+                <link head-key="canonical" rel="canonical" href={seo?.canonical_url || canonicalUrl} />
                 {seo && !seo.is_indexable && <meta head-key="robots" name="robots" content="noindex, nofollow" />}
                 <meta head-key="og:site_name" property="og:site_name" content="Apoint Translations" />
                 <meta head-key="twitter:card" name="twitter:card" content="summary" />
