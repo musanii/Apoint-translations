@@ -1,9 +1,9 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\SeoPage;
-use Illuminate\\Database\\Seeder;
+use App\Models\SeoPage;
+use Illuminate\Database\Seeder;
 
 class SeoPageSeeder extends Seeder
 {
