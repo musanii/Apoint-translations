@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ClipboardList, LayoutGrid, Plus, ShoppingBag } from 'lucide-react';
+import { ClipboardList, LayoutGrid, Plus, Search, ShoppingBag } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -21,38 +21,15 @@ export function AppSidebar() {
 
     const mainNavItems: NavItem[] = isAdmin
         ? [
-              {
-                  title: 'Admin dashboard',
-                  href: '/admin',
-                  icon: LayoutGrid,
-              },
-              {
-                  title: 'Quote requests inbox',
-                  href: '/admin/quote-requests',
-                  icon: ClipboardList,
-              },
-              {
-                  title: 'Orders',
-                  href: '/admin/orders',
-                  icon: ShoppingBag,
-              },
+              { title: 'Admin dashboard', href: '/admin', icon: LayoutGrid },
+              { title: 'Quote requests inbox', href: '/admin/quote-requests', icon: ClipboardList },
+              { title: 'Orders', href: '/admin/orders', icon: ShoppingBag },
+              { title: 'SEO manager', href: '/admin/seo', icon: Search },
           ]
         : [
-              {
-                  title: 'My dashboard',
-                  href: dashboard(),
-                  icon: LayoutGrid,
-              },
-              {
-                  title: 'My requests',
-                  href: '/dashboard#requests',
-                  icon: ClipboardList,
-              },
-              {
-                  title: 'New quote request',
-                  href: '/quote-requests/create',
-                  icon: Plus,
-              },
+              { title: 'My dashboard', href: dashboard(), icon: LayoutGrid },
+              { title: 'My requests', href: '/dashboard#requests', icon: ClipboardList },
+              { title: 'New quote request', href: '/quote-requests/create', icon: Plus },
           ];
 
     return (
@@ -68,12 +45,8 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
-            </SidebarContent>
-            <SidebarFooter>
-                <NavUser />
-            </SidebarFooter>
+            <SidebarContent><NavMain items={mainNavItems} /></SidebarContent>
+            <SidebarFooter><NavUser /></SidebarFooter>
         </Sidebar>
     );
 }
