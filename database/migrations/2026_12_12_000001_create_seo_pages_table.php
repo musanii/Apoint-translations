@@ -14,8 +14,8 @@ return new class extends Migration
             $table->string('label');
             $table->string('title', 70)->nullable();
             $table->string('description', 170)->nullable();
-            $table->string('canonical_url')->nullable();
-            $table->string('og_image')->nullable();
+            $table->text('canonical_url')->nullable();
+            $table->text('og_image')->nullable();
             $table->boolean('is_indexable')->default(true);
             $table->timestamps();
         });
