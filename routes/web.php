@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\QuoteDraftController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\SeoPageController;
 use App\Http\Controllers\Admin\QuoteRequestController as AdminQuoteRequestController;
 use App\Http\Controllers\Admin\QuoteRequestDocumentController as AdminQuoteRequestDocumentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -20,12 +21,76 @@ use App\Http\Controllers\PayHeroCallbackController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\QuoteRequestDocumentController;
 use App\Models\Service;
+use App\Models\SeoPage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('welcome', [
-    'services' => Service::where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'description']),
-]))->name('home');
+Route::get('/sitemap.xml', function () {
+    $seoPages = SeoPage::query()->where('is_indexable', true)->get();
+    $urls = collect();
+
+    $homepage = $seoPages->firstWhere('page_key', 'home');
+    $homeRecordExists = SeoPage::query()->where('page_key', 'home')->exists();
+
+    if ($homepage || ! $homeRecordExists) {
+        $urls->push([
+            'loc' => $homepage?->canonical_url ?: route('home'),
+            'lastmod' => $homepage?->updated_at?->toAtomString(),
+        ]);
+    }
+
+    foreach ($seoPages as $page) {
+        if (! str_starts_with($page->page_key, 'service:')) {
+            continue;
+        }
+
+        $slug = substr($page->page_key, strlen('service:'));
+        $service = Service::query()
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+
+        if (! $service) {
+            continue;
+        }
+
+        $urls->push([
+            'loc' => $page->canonical_url ?: route('services.show', ['service' => $service->slug]),
+            'lastmod' => $page->updated_at?->toAtomString(),
+        ]);
+    }
+
+    return response()
+        ->view('sitemap', ['urls' => $urls])
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+})->name('sitemap');
+
+Route::get('/', function () {
+    $seo = SeoPage::query()->where('page_key', 'home')->first();
+
+    return Inertia::render('welcome', [
+        'services' => Service::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'slug', 'description']),
+        'seo' => $seo,
+        'canonicalUrl' => rtrim(config('app.url'), '/') . '/',
+    ]);
+})->name('home');
+Route::get('/services/{service:slug}', function (Service $service) {
+    abort_unless($service->is_active, 404);
+
+    $seo = SeoPage::query()
+        ->where('page_key', 'service:' . $service->slug)
+        ->first();
+
+    return Inertia::render('services/show', [
+        'service' => $service->only(['id', 'name', 'slug', 'description']),
+        'seo' => $seo,
+        'canonicalUrl' => route('services.show', ['service' => $service->slug]),
+        'siteUrl' => rtrim(config('app.url'), '/') . '/',
+    ]);
+})->name('services.show');
+
 Route::get('/calculator/options', [CalculatorController::class, 'options'])->name('calculator.options');
 Route::get('/calculator/calculate', [CalculatorController::class, 'calculate'])->name('calculator.calculate');
 
@@ -49,6 +114,8 @@ Route::middleware('auth')->get('/dashboard', DashboardController::class)->name('
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/seo', [SeoPageController::class, 'index'])->name('seo.index');
+    Route::put('/seo/{seoPage}', [SeoPageController::class, 'update'])->name('seo.update');
     Route::get('/quote-requests', [AdminQuoteRequestController::class, 'index'])->name('quote-requests.index');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/reconciliation', [RefundController::class, 'index'])->name('reconciliation.index');
