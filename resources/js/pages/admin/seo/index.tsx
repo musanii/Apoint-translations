@@ -80,7 +80,7 @@ export default function SeoManager({ pages }: { pages: SeoPage[] }) {
                     <h1 className="mt-2 font-serif text-4xl">Search appearance</h1>
                     <p className="mt-3 max-w-2xl text-sm leading-6 text-[#705B60]">Manage page titles, descriptions, canonical URLs, social preview images and search visibility. Private customer, payment and admin pages are never included here.</p>
                     <div className="mt-7 grid gap-5">{pages.map(page => <SeoPageEditor key={page.id} page={page} />)}</div>
-                    <p className="mt-6 rounded-xl border border-[#D4AF37]/40 bg-white p-4 text-sm leading-6 text-[#705B60]">Service-specific landing pages and language-pair pages will appear here after those public pages are implemented. The current service cards are homepage sections, not separate indexable URLs.</p>
+                    <p className="mt-6 rounded-xl border border-[#D4AF37]/40 bg-white p-4 text-sm leading-6 text-[#705B60]">Dedicated pages now exist for active services. They are noindex by default: expand each page with verified, service-specific content and confirm actual capabilities before enabling indexing. Language-pair pages remain a later phase.</p>
                 </main>
             </div>
         </>

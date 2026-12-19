@@ -26,17 +26,39 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/sitemap.xml', function () {
-    $homepage = SeoPage::query()
-        ->where('page_key', 'home')
-        ->where('is_indexable', true)
-        ->first();
+    $seoPages = SeoPage::query()->where('is_indexable', true)->get();
+    $urls = collect();
 
-    $urls = $homepage === null || $homepage->is_indexable
-        ? [[
+    $homepage = $seoPages->firstWhere('page_key', 'home');
+    $homeRecordExists = SeoPage::query()->where('page_key', 'home')->exists();
+
+    if ($homepage || ! $homeRecordExists) {
+        $urls->push([
             'loc' => $homepage?->canonical_url ?: route('home'),
             'lastmod' => $homepage?->updated_at?->toAtomString(),
-        ]]
-        : [];
+        ]);
+    }
+
+    foreach ($seoPages as $page) {
+        if (! str_starts_with($page->page_key, 'service:')) {
+            continue;
+        }
+
+        $slug = substr($page->page_key, strlen('service:'));
+        $service = Service::query()
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+
+        if (! $service) {
+            continue;
+        }
+
+        $urls->push([
+            'loc' => $page->canonical_url ?: route('services.show', ['service' => $service->slug]),
+            'lastmod' => $page->updated_at?->toAtomString(),
+        ]);
+    }
 
     return response()
         ->view('sitemap', ['urls' => $urls])
@@ -54,6 +76,21 @@ Route::get('/', function () {
         'canonicalUrl' => rtrim(config('app.url'), '/') . '/',
     ]);
 })->name('home');
+Route::get('/services/{service:slug}', function (Service $service) {
+    abort_unless($service->is_active, 404);
+
+    $seo = SeoPage::query()
+        ->where('page_key', 'service:' . $service->slug)
+        ->first();
+
+    return Inertia::render('services/show', [
+        'service' => $service->only(['id', 'name', 'slug', 'description']),
+        'seo' => $seo,
+        'canonicalUrl' => route('services.show', ['service' => $service->slug]),
+        'siteUrl' => rtrim(config('app.url'), '/') . '/',
+    ]);
+})->name('services.show');
+
 Route::get('/calculator/options', [CalculatorController::class, 'options'])->name('calculator.options');
 Route::get('/calculator/calculate', [CalculatorController::class, 'calculate'])->name('calculator.calculate');
 

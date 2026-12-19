@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\SeoPage;
+use App\Models\Service;
 use Illuminate\Database\Seeder;
 
 class SeoPageSeeder extends Seeder
@@ -18,5 +19,17 @@ class SeoPageSeeder extends Seeder
                 'is_indexable' => true,
             ],
         );
+
+        Service::query()->where('is_active', true)->each(function (Service $service): void {
+            SeoPage::query()->firstOrCreate(
+                ['page_key' => 'service:' . $service->slug],
+                [
+                    'label' => 'Service: ' . $service->name,
+                    'title' => $service->name . ' | Apoint Translations',
+                    'description' => $service->description,
+                    'is_indexable' => false,
+                ],
+            );
+        });
     }
 }
