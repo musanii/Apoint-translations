@@ -25,6 +25,22 @@ use App\Models\SeoPage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::get('/sitemap.xml', function () {
+    $homepage = SeoPage::query()
+        ->where('page_key', 'home')
+        ->where('is_indexable', true)
+        ->first();
+
+    $urls = $homepage ? [[
+        'loc' => $homepage->canonical_url ?: route('home'),
+        'lastmod' => $homepage->updated_at?->toAtomString(),
+    ]] : [];
+
+    return response()
+        ->view('sitemap', ['urls' => $urls])
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+})->name('sitemap');
+
 Route::get('/', function () {
     $seo = SeoPage::query()->where('page_key', 'home')->first();
 

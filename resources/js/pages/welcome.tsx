@@ -24,7 +24,19 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
                 <link head-key="canonical" rel="canonical" href={seo?.canonical_url || canonicalUrl} />
                 {seo && !seo.is_indexable && <meta head-key="robots" name="robots" content="noindex, nofollow" />}
                 <meta head-key="og:site_name" property="og:site_name" content="Apoint Translations" />
-                <meta head-key="twitter:card" name="twitter:card" content="summary" />
+                <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
+                {seo?.og_image && <meta head-key="twitter:image" name="twitter:image" content={seo.og_image} />}
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@type': 'Organization',
+                            name: 'Apoint Translations',
+                            url: canonicalUrl,
+                        }),
+                    }}
+                />
             </Head>
 
             <div className="min-h-screen bg-[#FAF6F0]">
