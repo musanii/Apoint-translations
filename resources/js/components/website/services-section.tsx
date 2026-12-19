@@ -49,10 +49,10 @@ export default function ServicesSection({ services }: ServicesSectionProps) {
                             </p>
 
                             <a
-                                href="#quote"
+                                href={`/services/${service.slug}`}
                                 className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#8B5260] transition group-hover:text-[#3A091A]"
                             >
-                                Get started
+                                Learn more
                                 <span className="transition-transform group-hover:translate-x-1">
                                     →
                                 </span>
