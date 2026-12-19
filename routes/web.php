@@ -31,10 +31,12 @@ Route::get('/sitemap.xml', function () {
         ->where('is_indexable', true)
         ->first();
 
-    $urls = $homepage ? [[
-        'loc' => $homepage->canonical_url ?: route('home'),
-        'lastmod' => $homepage->updated_at?->toAtomString(),
-    ]] : [];
+    $urls = $homepage === null || $homepage->is_indexable
+        ? [[
+            'loc' => $homepage?->canonical_url ?: route('home'),
+            'lastmod' => $homepage?->updated_at?->toAtomString(),
+        ]]
+        : [];
 
     return response()
         ->view('sitemap', ['urls' => $urls])
@@ -45,9 +47,11 @@ Route::get('/', function () {
     $seo = SeoPage::query()->where('page_key', 'home')->first();
 
     return Inertia::render('welcome', [
-    'services' => Service::where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'description']),
-    'seo' => $seo,
-    'canonicalUrl' => rtrim(config('app.url'), '/') . '/',
+        'services' => Service::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'slug', 'description']),
+        'seo' => $seo,
+        'canonicalUrl' => rtrim(config('app.url'), '/') . '/',
     ]);
 })->name('home');
 Route::get('/calculator/options', [CalculatorController::class, 'options'])->name('calculator.options');

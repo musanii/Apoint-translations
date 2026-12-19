@@ -22,7 +22,8 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
                 <meta head-key="og:type" property="og:type" content="website" />
                 {seo?.og_image && <meta head-key="og:image" property="og:image" content={seo.og_image} />}
                 <link head-key="canonical" rel="canonical" href={seo?.canonical_url || canonicalUrl} />
-                {seo && !seo.is_indexable && <meta head-key="robots" name="robots" content="noindex, nofollow" />}
+                {!seo?.is_indexable && <meta head-key="robots" name="robots" content="noindex, nofollow" />}
+
                 <meta head-key="og:site_name" property="og:site_name" content="Apoint Translations" />
                 <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
                 {seo?.og_image && <meta head-key="twitter:image" name="twitter:image" content={seo.og_image} />}
