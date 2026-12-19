@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
 import Navbar from '@/components/website/navbar';
 import ServicesSection from '@/components/website/services-section';
 import LanguagesSection from '@/components/website/languages-section';
@@ -7,19 +8,29 @@ import ContactSection from '@/components/website/contact-section';
 import Footer from '@/components/website/footer';
 import type { Service } from '@/types/service';
 import PriceCalculator from '@/components/website/price-calculator';
+import ScrollToTop from '@/components/website/scroll-to-top';
 
 export default function Welcome({ services }: { services: Service[] }) {
     return (
         <>
-            <Head title="Professional Translation Services" />
+            <Head title="Professional Translation Services in Kenya">
+                <meta head-key="description" name="description" content="Apoint Translations provides professional document, certified, business and legal translation, localization and language services from Kenya to clients worldwide. Request a quote." />
+                <meta head-key="og:title" property="og:title" content="Apoint Translations | Professional Translation Services in Kenya" />
+                <meta head-key="og:description" property="og:description" content="Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide." />
+                <meta head-key="og:type" property="og:type" content="website" />
+                <meta head-key="og:site_name" property="og:site_name" content="Apoint Translations" />
+                <meta head-key="twitter:card" name="twitter:card" content="summary" />
+            </Head>
 
             <div className="min-h-screen bg-[#FAF6F0]">
                 <Navbar />
 
                 <main>
-                    <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">
+                    <section className="relative isolate mx-auto grid max-w-7xl items-center gap-12 overflow-hidden px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">
+                        <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[8%] -z-10 h-80 w-80 rounded-full bg-[#E8B4B8]/35 blur-3xl" />
+                        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-[28%] -z-10 h-72 w-72 rounded-full bg-[#D4AF37]/15 blur-3xl" />
                         {/* Hero text */}
-                        <div className="max-w-xl">
+                        <div className="max-w-xl" data-reveal>
                             <p className="mb-6 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-[#8B5260] uppercase">
                                 <span className="h-px w-8 bg-[#D4AF37]" />
                                 Words without boundaries
@@ -63,7 +74,7 @@ export default function Welcome({ services }: { services: Service[] }) {
                         </div>
 
                         {/* Hero image */}
-                        <div className="relative">
+                        <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
                             <div className="absolute -right-4 -bottom-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
 
                             <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-[#3A091A]/15">
@@ -76,7 +87,7 @@ export default function Welcome({ services }: { services: Service[] }) {
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#3A091A]/20 to-transparent" />
                             </div>
 
-                            <div className="absolute -bottom-6 -left-4 rounded-2xl border border-[#3A091A]/5 bg-white/95 px-6 py-4 shadow-xl backdrop-blur-sm sm:-left-8">
+                            <div className="apoint-glass apoint-float absolute -bottom-6 -left-4 rounded-2xl px-6 py-4 sm:-left-8">
                                 <p className="text-lg font-[var(--font-apoint-heading)] font-semibold text-[#3A091A]">
                                     Your words, understood.
                                 </p>
@@ -93,6 +104,7 @@ export default function Welcome({ services }: { services: Service[] }) {
                     <ContactSection />
                 </main>
                 <Footer />
+                <ScrollToTop />
             </div>
         </>
     );
