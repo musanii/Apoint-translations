@@ -8,8 +8,8 @@
 
 ## Baseline and constraints
 - The public marketing experience is currently a single-page homepage with section anchors.
-- Services are database-driven, but dedicated indexable service detail pages are not yet part of the public route structure.
-- The production canonical domain is not confirmed in repository configuration. Set APP_URL to the final HTTPS domain before publishing canonical URLs, sitemap references or Search Console properties.
+- Services are database-driven. Dedicated service detail pages now exist for active services; they default to noindex until each page has been expanded with accurate, service-specific content and approved for publication.
+- The owner has purchased apoint.co.ke. Use https://apoint.co.ke as the intended canonical origin; DNS records, hosting configuration, HTTPS certificate issuance and www-to-apex redirects must still be verified before launch. Set production APP_URL=https://apoint.co.ke.
 - Do not claim sworn, court-certified, embassy-approved, notarized or government-accredited status unless Apoint has verified the credentials and jurisdiction-specific requirements.
 
 ## Keyword strategy
@@ -28,10 +28,7 @@ Avoid creating thin pages by swapping language names. Each landing page must pro
 
 ## Recommended information architecture
 - / — brand and broad translation intent.
-- /services/document-translation
-- /services/certified-translation
-- /services/business-legal-translation
-- /services/website-software-localization
+- /services/{service-slug} — active services have detail routes; enable indexing only after each page contains unique, verified copy.
 - /languages/english-swahili
 - /languages/swahili-english
 - /about and /contact
@@ -48,9 +45,9 @@ Publish only pages for services and language pairs Apoint can genuinely fulfil. 
 - Link related service pages, language-pair pages and guides contextually.
 
 ## Technical SEO
-- Confirm the production domain and configure Laravel APP_URL to its HTTPS origin.
-- Add absolute canonical URLs and Open Graph/Twitter metadata to every public page.
-- Generate /sitemap.xml from published public pages and reference its absolute URL in robots.txt.
+- Configure DNS and hosting for apoint.co.ke, issue and verify its HTTPS certificate, redirect www.apoint.co.ke to https://apoint.co.ke, and set production APP_URL=https://apoint.co.ke.
+- Add absolute canonical URLs and Open Graph/Twitter metadata to every public page. The homepage and service detail pages now use editable metadata from the admin SEO manager.
+- Generate /sitemap.xml from indexable homepage and active service pages; reference https://apoint.co.ke/sitemap.xml in robots.txt. Service pages remain excluded until explicitly marked indexable in the admin SEO manager.
 - Keep authenticated dashboards, quote workflows, payment callbacks and private customer documents out of the sitemap; use authentication and appropriate noindex handling.
 - Ensure public pages return correct status codes, have unique titles/descriptions and are crawlable without user interaction.
 - Add Organization and LocalBusiness structured data only with verified business name, public address/service area, contact details and profiles. Add Service schema only for real services.
@@ -74,9 +71,9 @@ Publish only pages for services and language pairs Apoint can genuinely fulfil. 
 Each guide should answer a real question, cite authoritative sources for official requirements, link to a service page and provide a useful next step.
 
 ## 90-day rollout
-**Weeks 1–2 — Foundation:** confirm domain, actual service scope and business details; configure Search Console, analytics with privacy considerations, sitemap and indexing checks; complete metadata and technical crawl checks.
+**Weeks 1–2 — Foundation:** finish DNS/SSL and canonical-host redirects for apoint.co.ke; confirm actual service scope and public business details; configure Search Console, analytics with privacy considerations, sitemap and indexing checks; complete metadata and technical crawl checks.
 
-**Weeks 3–6 — Landing pages:** publish the four core service pages with unique copy and clear quote CTAs; publish only the highest-confidence language-pair pages; add internal links and relevant structured data.
+**Weeks 3–6 — Landing pages:** complete and approve unique copy for the four core service pages, then enable indexing in the SEO manager; publish only the highest-confidence language-pair pages; add internal links and relevant structured data.
 
 **Weeks 7–10 — Authority and local presence:** publish two to four useful guides; complete eligible local profile and directory consistency work; collect authentic reviews and case studies with customer permission.
 
