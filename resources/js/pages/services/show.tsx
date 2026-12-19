@@ -52,7 +52,7 @@ export default function ServiceShow({
                                 url: siteUrl,
                             },
                             url: canonicalUrl,
-                        }),
+                        }).replace(/</g, '\\u003c'),
                     }}
                 />
             </Head>
