@@ -6,7 +6,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('allows administrators to update public page SEO settings', function () {\n    config(['app.url' => 'https://apoint.co.ke']);
+it('allows administrators to update public page SEO settings', function () {
+    config(['app.url' => 'https://apoint.co.ke']);
     $admin = User::factory()->create(['is_admin' => true]);
     $page = SeoPage::query()->create([
         'page_key' => 'home',
