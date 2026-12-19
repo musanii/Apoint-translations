@@ -16,7 +16,7 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
     return (
         <>
             <Head title={seo?.title || "Professional Translation Services in Kenya"}>
-                <meta head-key="description" name="description" content={seo?.description || "Apoint Translations provides professional document, certified, business and legal translation, localization and language services from Kenya to clients worldwide. Request a quote."} />
+                <meta head-key="description" name="description" content={seo?.description || "Professional document, certified, business and legal translation and localization from Kenya to clients worldwide. Request a quote from Apoint Translations."} />
                 <meta head-key="og:title" property="og:title" content={seo?.title || "Apoint Translations | Professional Translation Services in Kenya"} />
                 <meta head-key="og:description" property="og:description" content={seo?.description || "Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide."} />
                 <meta head-key="og:type" property="og:type" content="website" />

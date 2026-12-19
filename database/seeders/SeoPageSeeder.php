@@ -15,7 +15,7 @@ class SeoPageSeeder extends Seeder
             [
                 'label' => 'Homepage',
                 'title' => 'Professional Translation Services in Kenya',
-                'description' => 'Apoint Translations provides professional document, certified, business and legal translation, localization and language services from Kenya to clients worldwide. Request a quote.',
+                'description' => 'Professional document, certified, business and legal translation and localization from Kenya to clients worldwide. Request a quote from Apoint Translations.',
                 'is_indexable' => true,
             ],
         );
