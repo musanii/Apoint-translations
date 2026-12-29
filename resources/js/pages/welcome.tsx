@@ -5,6 +5,7 @@ import ServicesSection from '@/components/website/services-section';
 import LanguagesSection from '@/components/website/languages-section';
 import AboutSection from '@/components/website/about-section';
 import ContactSection from '@/components/website/contact-section';
+import TestimonialsSection from '@/components/website/testimonials-section';
 import Footer from '@/components/website/footer';
 import type { Service } from '@/types/service';
 import PriceCalculator from '@/components/website/price-calculator';
@@ -42,7 +43,6 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
 
             <div className="min-h-screen bg-[#FAF6F0]">
                 <Navbar />
-
                 <main>
                     <section className="relative isolate mx-auto grid max-w-7xl items-center gap-12 overflow-hidden px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">
                         <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[8%] -z-10 h-80 w-80 rounded-full bg-[#E8B4B8]/35 blur-3xl" />
@@ -69,39 +69,17 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
                             </p>
 
                             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-                                <a
-                                    href="/quote-requests/create"
-                                    className="inline-flex items-center justify-center rounded-full bg-[#3A091A] px-8 py-4 text-sm font-semibold text-white transition duration-300 hover:-translate-y-1 hover:bg-[#4A1525]"
-                                >
-                                    Request a Translation
-                                    <span className="ml-3">→</span>
-                                </a>
-
-                                <a
-                                    href="#services"
-                                    className="inline-flex items-center justify-center rounded-full border border-[#3A091A]/20 px-8 py-4 text-sm font-semibold text-[#3A091A] transition duration-300 hover:border-[#D4AF37] hover:bg-white"
-                                >
-                                    Explore Our Services
-                                </a>
+                                <a href="/quote-requests/create" className="inline-flex items-center justify-center rounded-full bg-[#3A091A] px-8 py-4 text-sm font-semibold text-white transition duration-300 hover:-translate-y-1 hover:bg-[#4A1525]">Request a Translation <span className="ml-3">→</span></a>
+                                <a href="#services" className="inline-flex items-center justify-center rounded-full border border-[#3A091A]/20 px-8 py-4 text-sm font-semibold text-[#3A091A] transition duration-300 hover:border-[#D4AF37] hover:bg-white">Explore Our Services</a>
                             </div>
-
-                            <div className="mt-10 flex items-center gap-3 text-sm text-[#806D70]">
-                                <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
-                                Based in Kenya. Connecting you to the world.
-                            </div>
+                            <div className="mt-10 flex items-center gap-3 text-sm text-[#806D70]"><span className="h-2 w-2 rounded-full bg-[#D4AF37]" />Based in Kenya. Connecting you to the world.</div>
                         </div>
 
                         {/* Hero image */}
                         <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
                             <div className="absolute -right-4 -bottom-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
-
                             <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-[#3A091A]/15">
-                                <img
-                                    src="/images/hero-translator.jpg"
-                                    alt="Hands signing a document on a desk"
-                                    className="h-[420px] w-full object-cover sm:h-[520px]"
-                                />
-
+                                <img src="/images/hero-translator.jpg" alt="Hands signing a document on a desk" className="h-[420px] w-full object-cover sm:h-[520px]" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#3A091A]/20 to-transparent" />
                             </div>
 
@@ -117,8 +95,9 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
                     </section>
                     <ServicesSection services={services} />
                     <PriceCalculator />
-                    <LanguagesSection />
+                    <LanguagesSection languages={languages} />
                     <AboutSection />
+                    <TestimonialsSection testimonials={testimonials} />
                     <ContactSection />
                 </main>
                 <Footer />

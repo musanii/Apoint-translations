@@ -1,19 +1,7 @@
-const languages = [
-    { name: 'English', region: 'Global' },
-    { name: 'Swahili', region: 'East Africa' },
-    { name: 'French', region: 'Global' },
-    { name: 'Arabic', region: 'Middle East & North Africa' },
-    { name: 'German', region: 'Europe' },
-    { name: 'Spanish', region: 'Global' },
-    { name: 'Chinese', region: 'East Asia' },
-    { name: 'Portuguese', region: 'Global' },
-    { name: 'Kikuyu', region: 'Kenya' },
-    { name: 'Dholuo', region: 'Kenya' },
-    { name: 'Luhya', region: 'Kenya' },
-    { name: 'Kalenjin', region: 'Kenya' },
-];
+type Language = { id:number; name:string; region:string|null; native_name:string|null };
 
-export default function LanguagesSection() {
+export default function LanguagesSection({ languages }: { languages: Language[] }) {
+    if (languages.length === 0) return null;
     return (
         <section id="languages" className="overflow-hidden bg-[#FAF6F0] px-6 py-20 md:py-28">
             <div className="mx-auto max-w-7xl lg:px-2">
