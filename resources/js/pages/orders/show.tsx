@@ -9,12 +9,20 @@ type Order = {
     courier_fee: string; total: string; delivery_method: string;
     currency: { code: string; symbol: string }; service: string;
     quote_reference: string;
-    delivery_documents: { id: number; name: string; size: number; mime_type: string; preview_url: string | null; download_url: string }[];
-    latest_payment: { status: string; provider_checkout_request_id: string | null; provider_initiation_started_at: string | null; failure_reason: string | null } | null;
+    latest_payment: { status: string; provider_checkout_request_id: string | null; failure_reason: string | null } | null;
+    delivery_documents: { id: number; original_name: string; mime_type: string; size: number; created_at: string | null }[];
+    delivery_status: string;
+    courier_name: string | null;
+    tracking_number: string | null;
+    dispatched_at: string | null;
+    delivered_at: string | null;
+    delivery_notes: string | null;
 };
+type SuccessfulPayment = { id: number; reference: string; amount: string };
 
-export default function ShowOrder({ order, canPayOnline }: { order: Order; canPayOnline: boolean }) {
+export default function ShowOrder({ order, canPayOnline, successfulPayments }: { order: Order; canPayOnline: boolean; successfulPayments: SuccessfulPayment[] }) {
     const { data, setData, post, processing, errors } = useForm({ phone_number: '' });
+    const refundForm = useForm({ payment_id: successfulPayments[0]?.id.toString() ?? '', amount: '', reason: '' });
     const page = usePage();
     const flash = (page.props as { flash?: { success?: string; error?: string } }).flash;
     const pageErrors = (page.props as { errors?: { payment?: string } }).errors;
@@ -34,6 +42,11 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
     }, [order.status, order.payment_status, order.latest_payment?.status]);
 
     const rows: [string, string][] = [['Subtotal', order.subtotal], ['Express service', order.express_fee], ['Certification', order.certification_fee], ['Courier / delivery', order.courier_fee]];
+
+    function requestRefund(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        refundForm.post('/orders/' + order.id + '/refund-requests', { preserveScroll: true, onSuccess: () => refundForm.reset('amount', 'reason') });
+    }
 
     function pay(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -63,29 +76,21 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
                             <div className="flex justify-between py-4"><strong>Total due</strong><strong className="font-serif text-xl">{money(order.total)}</strong></div>
                         </div>
                     </section>
-                    {order.payment_status === 'paid' ? <div className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#E7F1E8] p-5 text-sm font-semibold text-[#386547]"><div className="flex items-center gap-2"><CheckCircle2 size={18}/> Payment received and confirmed</div><p className="mt-2 font-normal leading-6">Safaricom has confirmed your payment. Your order is now confirmed and Apoint can begin processing it.</p></div> : order.latest_payment?.status === 'pending' && (order.latest_payment.provider_checkout_request_id || order.latest_payment.provider_initiation_started_at) ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5 sm:p-6">
-                        <div className="flex flex-col items-center text-center">
-                            <div className="flex size-14 items-center justify-center rounded-full bg-white text-[#3A091A] shadow-sm"><Clock3 size={26}/></div>
-                            <h2 className="mt-4 font-serif text-2xl">Complete your M-Pesa payment</h2>
-                            <p className="mt-2 max-w-md text-sm leading-6 text-[#705B60]">{order.latest_payment.provider_checkout_request_id ? 'We have received an acknowledgement from Safaricom. Check your phone for the M-Pesa prompt and enter your PIN to approve the payment.' : 'We are checking whether Safaricom accepted your payment request. Please keep this page open and do not start another payment.'}</p>
-                        </div>
-                        <ol className="mt-7 space-y-5">
-                            <li className="flex gap-3">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E7F1E8] text-[#386547]"><CheckCircle2 size={18}/></span>
-                                <div><p className="text-sm font-semibold">Payment request {order.latest_payment.provider_checkout_request_id ? 'accepted by Safaricom' : 'submitted'}</p><p className="mt-1 text-xs text-[#806D70]">Your checkout request is being processed.</p></div>
-                            </li>
-                            <li className="flex gap-3">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[#9B6877]"><span className="size-3 animate-pulse rounded-full bg-[#D4AF37]"/></span>
-                                <div><p className="text-sm font-semibold">Approve the prompt on your phone</p><p className="mt-1 text-xs text-[#806D70]">Check the phone you entered. Confirm the amount and enter your M-Pesa PIN on your phone.</p></div>
-                            </li>
-                            <li className="flex gap-3">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-white text-[#9B6877]"><Clock3 size={17}/></span>
-                                <div><p className="text-sm font-semibold">Waiting for payment confirmation</p><p className="mt-1 text-xs text-[#806D70]">This page checks for Safaricom's confirmation automatically. It will update when payment succeeds or fails.</p></div>
-                            </li>
-                        </ol>
-                        <div className="mt-6 rounded-xl bg-white/80 p-3 text-xs leading-5 text-[#705B60]">Do not share your M-Pesa PIN with anyone, including Apoint. We will never ask you to enter it on this website. Do not submit another payment while this request is pending.</div>
-                    </div> : canPayOnline ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5">
-                        {order.latest_payment?.status === 'failed' && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">The previous M-Pesa attempt was not completed. You can try again below.</div>}
+                    {order.delivery_method === 'physical' && <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-[#FAF6F0] p-5">
+                        <h2 className="font-serif text-xl font-semibold">Physical delivery</h2>
+                        <p className="mt-2 text-sm capitalize text-[#705B60]">Status: {order.delivery_status.replaceAll('_', ' ')}</p>
+                        {order.courier_name && <p className="mt-2 text-sm">Courier: <strong>{order.courier_name}</strong></p>}
+                        {order.tracking_number && <p className="mt-1 text-sm">Tracking reference: <strong>{order.tracking_number}</strong></p>}
+                        {order.dispatched_at && <p className="mt-1 text-xs text-[#705B60]">Dispatched: {new Date(order.dispatched_at).toLocaleString()}</p>}
+                        {order.delivered_at && <p className="mt-1 text-xs text-[#705B60]">Delivered: {new Date(order.delivered_at).toLocaleString()}</p>}
+                        {order.delivery_notes && <p className="mt-2 text-sm">{order.delivery_notes}</p>}
+                    </section>}
+                    {order.delivery_documents.length > 0 && <section className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#FAF6F0] p-5">
+                        <h2 className="font-serif text-xl font-semibold">Your delivered documents</h2>
+                        <p className="mt-1 text-sm text-[#705B60]">Your completed files are stored privately and only available to your account.</p>
+                        <ul className="mt-4 divide-y divide-[#3A091A]/10">{order.delivery_documents.map(document => <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><span className="font-medium">{document.original_name}</span><span className="flex gap-3"><a className="font-semibold text-[#705B60] underline" href={`/orders/${order.id}/documents/${document.id}/preview`} target="_blank" rel="noreferrer">Preview</a><a className="font-semibold text-[#3A091A] underline" href={`/orders/${order.id}/documents/${document.id}/download`}>Download</a></span></li>)}</ul>
+                    </section>}
+                    {order.payment_status === 'paid' ? <div className="mt-7 rounded-2xl border border-[#9B6877]/25 bg-[#E7F1E8] p-5 text-sm font-semibold text-[#386547]">Payment received. Your order is now confirmed.</div> : order.latest_payment?.status === 'pending' && order.latest_payment.provider_checkout_request_id ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5"><div className="flex items-center gap-2 font-semibold"><Clock3 size={17}/> M-Pesa prompt sent</div><p className="mt-2 text-sm leading-6 text-[#705B60]">Check your phone and approve the pending M-Pesa prompt. Refresh this page after completing payment.</p></div> : canPayOnline ? <div className="mt-7 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5">
                         <div className="flex items-center gap-2 font-semibold"><ReceiptText size={17}/> Pay securely with M-Pesa</div>
                         <p className="mt-2 text-sm leading-6 text-[#705B60]">Enter the Safaricom number that should receive the STK Push. Confirm the amount on your phone before entering your M-Pesa PIN.</p>
                         <form onSubmit={pay} className="mt-4 space-y-3">
@@ -99,15 +104,23 @@ export default function ShowOrder({ order, canPayOnline }: { order: Order; canPa
                         <div className="flex items-center gap-2 font-semibold"><Clock3 size={17}/> Payment is the next step</div>
                         <p className="mt-2 text-sm leading-6 text-[#705B60]">Your order is safely recorded and no payment has been taken. Online checkout is not available for this order yet. Please contact Apoint to arrange payment; we will update this page when checkout is available.</p>
                     </div>}
-                    {order.status === 'completed' && order.delivery_method === 'digital' && (
-                        <section className="mt-8 rounded-2xl border border-[#D4AF37]/40 bg-[#FAF6F0] p-5 sm:p-6">
-                            <div className="flex items-start gap-3">
-                                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#E7F1E8] text-[#386547]"><CheckCircle2 size={22}/></span>
-                                <div><h2 className="font-serif text-2xl">Your documents are ready</h2><p className="mt-1 text-sm leading-6 text-[#705B60]">Apoint has completed your work and securely delivered the files below. You can preview supported documents or download them to your device.</p></div>
-                            </div>
-                            {order.delivery_documents.length === 0 ? <p className="mt-5 rounded-xl bg-white p-4 text-sm text-[#705B60]">Your order is marked complete. If you cannot see your files, please contact Apoint.</p> : <div className="mt-5 space-y-3">{order.delivery_documents.map(document => <div key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3A091A]/10 bg-white p-4"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#F4C2C2]/30 text-[#3A091A]"><FileText size={19}/></span><div className="min-w-0"><p className="truncate text-sm font-semibold">{document.name}</p><p className="mt-0.5 text-xs text-[#806D70]">{(document.size/1024/1024).toFixed(2)} MB</p></div></div><div className="flex shrink-0 gap-2">{document.preview_url && <a href={document.preview_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full border border-[#3A091A]/15 px-3 py-2 text-xs font-semibold"><Eye size={14}/> Preview</a>}<a href={document.download_url} className="inline-flex items-center gap-1 rounded-full bg-[#3A091A] px-3 py-2 text-xs font-semibold text-white"><Download size={14}/> Download</a></div></div>)}</div>}
-                        </section>
-                    )}
+                    {successfulPayments.length > 0 && <section className="mt-7 rounded-2xl border border-[#3A091A]/10 bg-white p-5">
+                        <h2 className="font-serif text-xl font-semibold">Request a refund</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#705B60]">If you believe you overpaid or a payment was duplicated, submit a request for Apoint to review. This does not automatically transfer money.</p>
+                        <form onSubmit={requestRefund} className="mt-4 space-y-3">
+                            <label className="block text-sm font-semibold">Payment
+                                <select value={refundForm.data.payment_id} onChange={event => refundForm.setData('payment_id', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 bg-white px-3 py-3">{successfulPayments.map(payment => <option key={payment.id} value={payment.id}>{payment.reference} · {money(payment.amount)}</option>)}</select>
+                            </label>
+                            <label className="block text-sm font-semibold">Amount requested
+                                <input type="number" min="0.01" step="0.01" value={refundForm.data.amount} onChange={event => refundForm.setData('amount', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 px-3 py-3" required />
+                            </label>
+                            <label className="block text-sm font-semibold">Reason
+                                <textarea value={refundForm.data.reason} onChange={event => refundForm.setData('reason', event.target.value)} className="mt-1 w-full rounded-xl border border-[#3A091A]/15 px-3 py-3" rows={3} required />
+                            </label>
+                            {(refundForm.errors.amount || refundForm.errors.payment_id || refundForm.errors.reason) && <p role="alert" className="text-sm text-red-700">{refundForm.errors.amount || refundForm.errors.payment_id || refundForm.errors.reason}</p>}
+                            <button disabled={refundForm.processing} className="rounded-full bg-[#3A091A] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{refundForm.processing ? 'Submitting…' : 'Submit refund request'}</button>
+                        </form>
+                    </section>}
                     <p className="mt-6 text-center text-xs text-[#806D70]">Quotation {order.quote_reference} · Delivery preference: {order.delivery_method}</p>
                     <Link href="/dashboard" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#3A091A] px-5 py-3 font-semibold text-white hover:bg-[#4A1525]"><ReceiptText size={17} className="mr-2"/> View my dashboard</Link>
                 </div>

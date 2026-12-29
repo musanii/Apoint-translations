@@ -42,7 +42,7 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_CONFIRMED) {
+            if ($order->status !== Order::STATUS_CONFIRMED || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only confirmed orders can start processing.'
                 );
@@ -69,14 +69,22 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($order->status !== Order::STATUS_IN_PROGRESS) {
+            if ($order->status !== Order::STATUS_IN_PROGRESS || $order->payment_status !== Order::PAYMENT_STATUS_PAID) {
                 throw new InvalidArgumentException(
                     'Only orders in progress can be completed.'
                 );
             }
 
+            if ($order->delivery_method === 'physical' && $order->delivery_status !== 'delivered') {
+                throw new InvalidArgumentException(
+                    'Physical orders must be marked delivered before they can be completed.'
+                );
+            }
+
             if ($order->delivery_method === 'digital' && ! $order->deliveryDocuments()->exists()) {
-                throw new InvalidArgumentException('Upload the completed documents before completing a digital-delivery order.');
+                throw new InvalidArgumentException(
+                    'Digital orders must have final documents uploaded before they can be completed.'
+                );
             }
 
             $order->update([
@@ -84,10 +92,8 @@ class OrderStatusService
             ]);
             $this->notifyCustomer(
                 $order,
-                $order->delivery_method === 'digital' ? 'Your documents are ready' : 'Your order is complete',
-                $order->delivery_method === 'digital'
-                    ? 'Your completed documents for order '.$order->reference.' are now available in your Apoint account. Open your order to view or download them.'
-                    : 'The work for order '.$order->reference.' is complete. Please contact Apoint to arrange collection or confirm the dispatch of your physical documents.',
+                'Your order is complete',
+                'Order '.$order->reference.' has been completed. You can review the latest delivery details from your account.',
                 'order',
                 true,
             );

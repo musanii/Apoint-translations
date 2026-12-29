@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ClipboardList, BriefcaseBusiness, Coins, Languages, LayoutGrid, MessageSquareQuote, Plus, Settings2, ShoppingBag, WalletCards, FileSpreadsheet } from 'lucide-react';
+import { ClipboardList, LayoutGrid, Plus, Search, ShoppingBag } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -24,12 +24,7 @@ export function AppSidebar() {
               { title: 'Admin dashboard', href: '/admin', icon: LayoutGrid },
               { title: 'Quote requests inbox', href: '/admin/quote-requests', icon: ClipboardList },
               { title: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-              { title: 'Payments & reconciliation', href: '/admin/payments/reconciliation', icon: WalletCards },\n              { title: 'M-PESA statements', href: '/admin/payments/reconciliation/statements', icon: FileSpreadsheet },
-              { title: 'Services', href: '/admin/services', icon: BriefcaseBusiness },
-              { title: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
-              { title: 'Languages', href: '/admin/languages', icon: Languages },
-              { title: 'Currencies', href: '/admin/currencies', icon: Coins },
-              { title: 'Pricing rules', href: '/admin/pricing-rules', icon: Settings2 },
+              { title: 'SEO manager', href: '/admin/seo', icon: Search },
           ]
         : [
               { title: 'My dashboard', href: dashboard(), icon: LayoutGrid },

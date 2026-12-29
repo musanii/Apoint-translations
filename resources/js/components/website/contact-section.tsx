@@ -4,13 +4,13 @@ export default function ContactSection() {
             <div className="mx-auto max-w-7xl">
                 <div
                     id="quote"
-                    className="relative overflow-hidden rounded-[2rem] bg-[#3A091A] px-8 py-14 text-center md:px-16 md:py-20"
+                    className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#3A091A] via-[#4A1525] to-[#260611] px-8 py-14 text-center shadow-2xl shadow-[#3A091A]/15 md:px-16 md:py-20"
                 >
                     {/* Decorative elements */}
                     <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full border border-white/10" />
                     <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full border border-[#D4AF37]/20" />
 
-                    <div className="relative mx-auto max-w-3xl">
+                    <div className="relative mx-auto max-w-3xl" data-reveal>
                         <p className="text-xs font-semibold tracking-[0.25em] text-[#E8B4B8] uppercase">
                             Let's Get Started
                         </p>

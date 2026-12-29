@@ -2,7 +2,7 @@ export default function AboutSection() {
     return (
         <section id="about" className="bg-white px-6 py-20 md:py-28">
             <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:items-center">
-                <div className="relative">
+                <div className="relative" data-reveal>
                     <div className="absolute -top-4 -left-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
 
                     <div className="relative rounded-[2rem] bg-[#3A091A] px-8 py-12 text-[#FAF6F0] md:px-12 md:py-16">
@@ -28,7 +28,7 @@ export default function AboutSection() {
                     </div>
                 </div>
 
-                <div>
+                <div data-reveal>
                     <p className="text-xs font-semibold tracking-[0.25em] text-[#A76D78] uppercase">
                         About Apoint
                     </p>
