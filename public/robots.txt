@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Allow: /
+
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /quote-requests/
+Disallow: /quotes/
+Disallow: /orders/
+Disallow: /settings/
+
+Sitemap: https://apoint.co.ke/sitemap.xml
