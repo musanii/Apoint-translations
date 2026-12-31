@@ -35,7 +35,7 @@ export default function ShowOrder({ order, canPayOnline, successfulPayments }: {
         if (!paymentPending && !fulfilmentActive) return;
 
         const interval = window.setInterval(() => {
-            router.reload({ only: ['order'], preserveScroll: true });
+            router.reload({ only: ['order'] });
         }, paymentPending ? 4000 : 15000);
 
         return () => window.clearInterval(interval);
