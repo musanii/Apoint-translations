@@ -94,3 +94,24 @@ it('seeds detailed, service-specific copy for the public catalogue', function ()
         expect($service->highlights)->not->toBeEmpty();
     }
 });
+
+it('creates a noindex SEO record when an administrator adds a service', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->post(route('admin.services.store'), [
+        'name' => 'Interpretation Services',
+        'slug' => 'interpretation-services',
+        'description' => 'Language support for spoken communication.',
+        'details' => 'Details for the interpretation service.',
+        'highlights' => "Briefing requirements\nLanguage pair and setting",
+        'is_active' => true,
+        'sort_order' => 7,
+    ])->assertRedirect();
+
+    $seoPage = SeoPage::query()
+        ->where('page_key', 'service:interpretation-services')
+        ->first();
+
+    expect($seoPage)->not->toBeNull()
+        ->and($seoPage?->is_indexable)->toBeFalse();
+});
