@@ -57,11 +57,10 @@ class Order extends Model
         'status',
         'payment_status',
         'paid_at',
-
     ];
 
     #[Override]
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'subtotal' => 'decimal:2',
@@ -98,10 +97,5 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
-    }
-
-    public function deliveryDocuments(): HasMany
-    {
-        return $this->hasMany(OrderDeliveryDocument::class);
     }
 }
