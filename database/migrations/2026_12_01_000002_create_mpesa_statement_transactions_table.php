@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('mpesa_statement_transactions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('statement_import_id')->constrained('mpesa_statement_imports')->cascadeOnDelete();
-            $table->foreignId('payment_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('statement_import_id');
+            $table->unsignedBigInteger('payment_id')->nullable();
             $table->string('receipt_number', 80);
             $table->dateTime('completion_time')->nullable();
             $table->text('details')->nullable();
@@ -22,8 +22,19 @@ return new class extends Migration
             $table->string('match_status', 30)->default('unmatched');
             $table->string('match_note')->nullable();
             $table->timestamps();
-            $table->index(['receipt_number', 'match_status']);
-            $table->index(['statement_import_id', 'match_status']);
+
+            $table->foreign('statement_import_id', 'mpesa_stmt_tx_import_fk')
+                ->references('id')
+                ->on('mpesa_statement_imports')
+                ->cascadeOnDelete();
+
+            $table->foreign('payment_id', 'mpesa_stmt_tx_payment_fk')
+                ->references('id')
+                ->on('payments')
+                ->nullOnDelete();
+
+            $table->index(['receipt_number', 'match_status'], 'mpesa_stmt_tx_receipt_match_idx');
+            $table->index(['statement_import_id', 'match_status'], 'mpesa_stmt_tx_import_match_idx');
         });
     }
 

@@ -100,8 +100,5 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function deliveryDocuments(): HasMany
-    {
-        return $this->hasMany(OrderDeliveryDocument::class);
-    }
+    
 }

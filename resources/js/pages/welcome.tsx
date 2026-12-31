@@ -11,15 +11,38 @@ import type { Service } from '@/types/service';
 import PriceCalculator from '@/components/website/price-calculator';
 import ScrollToTop from '@/components/website/scroll-to-top';
 
-type SeoMetadata = { title: string | null; description: string | null; canonical_url: string | null; og_image: string | null; is_indexable: boolean } | null;
+type SeoMetadata = {
+    title: string | null;
+    description: string | null;
+    canonical_url: string | null;
+    og_image: string | null;
+    is_indexable: boolean;
+} | null;
 
-export default function Welcome({ services, seo, canonicalUrl }: { services: Service[]; seo: SeoMetadata; canonicalUrl: string }) {
+type LanguageItem = Record<string, unknown>;
+type TestimonialItem = Record<string, unknown>;
+
+type WelcomeProps = {
+    services?: Service[];
+    languages?: LanguageItem[];
+    testimonials?: TestimonialItem[];
+    seo?: SeoMetadata;
+    canonicalUrl: string;
+};
+
+export default function Welcome({
+    services = [],
+    languages = [],
+    testimonials = [],
+    seo,
+    canonicalUrl,
+}: WelcomeProps) {
     return (
         <>
-            <Head title={seo?.title || "Professional Translation Services in Kenya"}>
-                <meta head-key="description" name="description" content={seo?.description || "Professional document, certified, business and legal translation and localization from Kenya to clients worldwide. Request a quote from Apoint Translations."} />
-                <meta head-key="og:title" property="og:title" content={seo?.title || "Apoint Translations | Professional Translation Services in Kenya"} />
-                <meta head-key="og:description" property="og:description" content={seo?.description || "Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide."} />
+            <Head title={seo?.title || 'Professional Translation Services in Kenya'}>
+                <meta head-key="description" name="description" content={seo?.description || 'Professional document, certified, business and legal translation and localization from Kenya to clients worldwide. Request a quote from Apoint Translations.'} />
+                <meta head-key="og:title" property="og:title" content={seo?.title || 'Apoint Translations | Professional Translation Services in Kenya'} />
+                <meta head-key="og:description" property="og:description" content={seo?.description || 'Accurate, thoughtful translation and localization services for individuals and businesses. Based in Kenya, serving clients worldwide.'} />
                 <meta head-key="og:type" property="og:type" content="website" />
                 {seo?.og_image && <meta head-key="og:image" property="og:image" content={seo.og_image} />}
                 <link head-key="canonical" rel="canonical" href={seo?.canonical_url || canonicalUrl} />
@@ -69,14 +92,14 @@ export default function Welcome({ services, seo, canonicalUrl }: { services: Ser
                             </p>
 
                             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-                                <a href="/quote-requests/create" className="inline-flex items-center justify-center rounded-full bg-[#3A091A] px-8 py-4 text-sm font-semibold text-white transition duration-300 hover:-translate-y-1 hover:bg-[#4A1525]">Request a Translation <span className="ml-3">→</span></a>
+                                <a href="/quote-requests/create" className="inline-flex items-center justify-center rounded-full bg-[#3A091A] px-8 py-4 text-sm font-semibold text-white transition duration-300 hover:-translate-y-1 hover:bg-[#4A1525]">Request a Translation <span className="ml-3">-&gt;</span></a>
                                 <a href="#services" className="inline-flex items-center justify-center rounded-full border border-[#3A091A]/20 px-8 py-4 text-sm font-semibold text-[#3A091A] transition duration-300 hover:border-[#D4AF37] hover:bg-white">Explore Our Services</a>
                             </div>
                             <div className="mt-10 flex items-center gap-3 text-sm text-[#806D70]"><span className="h-2 w-2 rounded-full bg-[#D4AF37]" />Based in Kenya. Connecting you to the world.</div>
                         </div>
 
                         {/* Hero image */}
-                        <div className="relative" data-reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
+                        <div className="relative" data-reveal style={{ '--reveal-delay': '120ms' } as CSSProperties}>
                             <div className="absolute -right-4 -bottom-4 h-full w-full rounded-[2rem] border border-[#D4AF37]/40" />
                             <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-[#3A091A]/15">
                                 <img src="/images/hero-translator.jpg" alt="Hands signing a document on a desk" className="h-[420px] w-full object-cover sm:h-[520px]" />
