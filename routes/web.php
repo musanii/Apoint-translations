@@ -157,6 +157,12 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::put('/seo/{seoPage}', [SeoPageController::class, 'update'])->name('seo.update');
     Route::get('/quote-requests', [AdminQuoteRequestController::class, 'index'])->name('quote-requests.index');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/payments/reconciliation', [PaymentReconciliationController::class, 'index'])->name('payments.reconciliation');
+    Route::get('/payments/reconciliation/export', [PaymentReconciliationController::class, 'export'])->name('payments.reconciliation.export');
+    Route::post('/payments/{payment}/reconciliation/resolve', [PaymentReconciliationController::class, 'resolve'])->name('payments.reconciliation.resolve');
+    Route::post('/payments/{payment}/reconciliation/reopen', [PaymentReconciliationController::class, 'reopen'])->name('payments.reconciliation.reopen');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('/reconciliation', [RefundController::class, 'index'])->name('reconciliation.index');
     Route::post('/refunds', [RefundController::class, 'request'])->name('refunds.request');
     Route::post('/refunds/{refund}/{action}', [RefundController::class, 'transition'])->whereIn('action', ['approve', 'process', 'complete', 'fail'])->name('refunds.transition');
