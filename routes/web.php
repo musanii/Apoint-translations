@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\QuoteRequestDocumentController as AdminQuoteReque
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderDeliveryController as AdminOrderDeliveryController;
 use App\Http\Controllers\Admin\PhysicalDeliveryController;
+use App\Http\Controllers\Admin\PaymentReconciliationController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\CalculatorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CustomerQuoteController;
