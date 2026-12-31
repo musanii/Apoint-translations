@@ -7,11 +7,13 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-it('renders an active service detail page', function () {
+it('renders an active service detail page with its full content', function () {
     $service = Service::query()->create([
         'name' => 'Document Translation',
         'slug' => 'document-translation',
         'description' => 'Translation of personal, academic and business documents.',
+        'details' => 'A useful first paragraph.\n\nA second paragraph with more context.',
+        'highlights' => ['Personal documents', 'Academic records'],
         'is_active' => true,
         'sort_order' => 1,
     ]);
@@ -27,6 +29,8 @@ it('renders an active service detail page', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('services/show')
             ->where('service.slug', 'document-translation')
+            ->where('service.details', 'A useful first paragraph.\n\nA second paragraph with more context.')
+            ->where('service.highlights.0', 'Personal documents')
             ->where('seo.is_indexable', false)
         );
 });
