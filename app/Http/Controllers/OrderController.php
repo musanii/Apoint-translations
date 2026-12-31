@@ -32,7 +32,7 @@ class OrderController extends Controller
             && filled(config('services.payhero.callback_url'))
             && filled(config('services.payhero.channel_id'));
 
-        $canPayOnline = $payHeroConfigured
+        $canPayOnline = $darajaConfigured
             && $order->currency->code === 'KES'
             && floor((float) $order->total) === (float) $order->total
             && $order->status === Order::STATUS_PENDING_PAYMENT
@@ -69,6 +69,7 @@ class OrderController extends Controller
                 'latest_payment' => $latestPayment ? [
                     'status' => $latestPayment->status,
                     'provider_checkout_request_id' => $latestPayment->provider_checkout_request_id,
+                    'provider_initiation_started_at' => $latestPayment->provider_initiation_started_at?->toIso8601String(),
                     'failure_reason' => $latestPayment->failure_reason,
                 ] : null,
             ],
