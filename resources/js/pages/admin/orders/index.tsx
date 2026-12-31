@@ -14,7 +14,6 @@ type OrderRow = {
     payment_status: string;
     total: string;
     currency: string;
-    delivery_method: string;
     delivery_status: string;
     courier_name: string | null;
     tracking_number: string | null;

@@ -5,7 +5,9 @@ use App\Models\Payment;
 
 function darajaPendingPayment(): Payment
 {
-    $order = Order::factory()->create();
+    $order = Order::factory()->create([
+        'payment_status' => Order::PAYMENT_STATUS_PENDING,
+    ]);
 
     return Payment::factory()->create([
         'order_id' => $order->id,
