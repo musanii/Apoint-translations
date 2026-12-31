@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
 import Navbar from '@/components/website/navbar';
 import Footer from '@/components/website/footer';
 import ScrollToTop from '@/components/website/scroll-to-top';
@@ -161,7 +162,7 @@ export default function ServiceShow({
                                     { number: '02', title: 'Review the scope', copy: 'We review the information provided and clarify any details needed to prepare a suitable quotation.' },
                                     { number: '03', title: 'Agree and proceed', copy: 'Once the scope, price and delivery expectations are confirmed, the project can move forward.' },
                                 ].map((step, index) => (
-                                    <article key={step.number} className="apoint-glass apoint-card-3d rounded-[1.75rem] p-7" data-reveal style={{ '--reveal-delay': `${index * 90}ms` } as React.CSSProperties}>
+                                    <article key={step.number} className="apoint-glass apoint-card-3d rounded-[1.75rem] p-7" data-reveal style={{ '--reveal-delay': `${index * 90}ms` } as CSSProperties}>
                                         <span className="font-[var(--font-apoint-heading)] text-4xl text-[#D4AF37]">{step.number}</span>
                                         <h3 className="mt-7 font-[var(--font-apoint-heading)] text-2xl font-semibold">{step.title}</h3>
                                         <p className="mt-3 text-sm leading-7 text-[#806D70]">{step.copy}</p>
