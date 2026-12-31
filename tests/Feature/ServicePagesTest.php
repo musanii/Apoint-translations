@@ -81,3 +81,16 @@ it('includes indexable service pages in the XML sitemap only', function () {
         ->assertSee(route('services.show', ['service' => $active->slug]), false)
         ->assertDontSee(route('services.show', ['service' => $draft->slug]), false);
 });
+
+it('seeds detailed, service-specific copy for the public catalogue', function () {
+    $this->seed(\Database\Seeders\ServiceSeeder::class);
+
+    $services = Service::query()->where('is_active', true)->get();
+
+    expect($services)->toHaveCount(6);
+
+    foreach ($services as $service) {
+        expect(filled($service->details))->toBeTrue();
+        expect($service->highlights)->not->toBeEmpty();
+    }
+});
