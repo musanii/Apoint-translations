@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -46,11 +45,11 @@ class ServiceController extends Controller
             'sort_order' => ['required', 'integer', 'min:0', 'max:100000'],
         ]);
 
-        $validated['highlights'] = collect(preg_split('/\r\n|\r|\n/', $validated['highlights'] ?? ''))
-            ->map(static fn (string $item): string => trim($item))
-            ->filter()
-            ->values()
-            ->all();
+        $lines = preg_split('/\r\n|\r|\n/', $validated['highlights'] ?? '') ?: [];
+        $validated['highlights'] = array_values(array_filter(
+            array_map('trim', $lines),
+            static fn (string $item): bool => $item !== '',
+        ));
 
         return $validated;
     }
