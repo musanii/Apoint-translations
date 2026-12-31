@@ -3,6 +3,7 @@
 
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Http;
 
 it('accepts a valid PayHero callback and returns HTTP 200', function () {
     $order = Order::factory()->create([
@@ -19,6 +20,14 @@ it('accepts a valid PayHero callback and returns HTTP 200', function () {
         'provider_transaction_reference' => 'PH-TEST-123',
         'provider_checkout_request_id' => 'checkout-123',
     ]);
+
+    Http::fake(['*' => Http::response([
+        'success' => true,
+        'status' => 'SUCCESS',
+        'reference' => 'PH-TEST-123',
+        'CheckoutRequestID' => 'checkout-123',
+        'provider_reference' => 'RCP123456',
+    ], 200)]);
 
     $response = $this->postJson(route('payhero.callback'), [
         'status' => true,

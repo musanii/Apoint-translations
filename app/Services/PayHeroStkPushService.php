@@ -66,6 +66,7 @@ class PayHeroStkPushService
             if (
                 $lockedPayment->status !== Payment::STATUS_PENDING ||
                 $lockedPayment->provider_checkout_request_id !== null ||
+                $lockedPayment->provider_transaction_reference !== null ||
                 $lockedPayment->provider_initiation_started_at !== null
             ) {
                 throw new InvalidArgumentException(

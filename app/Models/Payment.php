@@ -32,7 +32,6 @@ class Payment extends Model
         'provider_reference',
         'provider_transaction_reference',
         'provider_initiation_started_at',
-        'provider_initiation_started_at',
         'amount',
         'status',
         'failure_reason',
