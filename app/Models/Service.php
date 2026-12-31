@@ -12,16 +12,19 @@ class Service extends Model
         'name',
         'slug',
         'description',
+        'details',
+        'highlights',
         'is_active',
         'sort_order',
     ];
 
     #[Override]
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
             'sort_order' => 'integer',
+            'highlights' => 'array',
         ];
     }
 
